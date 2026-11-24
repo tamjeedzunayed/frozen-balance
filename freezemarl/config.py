@@ -1,0 +1,147 @@
+# all settings + presets
+
+from __future__ import annotations
+
+import argparse
+import dataclasses
+import json
+from dataclasses import dataclass, field
+
+
+@dataclass
+class Config:
+    # run
+    run_name: str = "debug"
+    seed: int = 0
+    device: str = "cpu"
+    out_dir: str = "runs"
+
+    # env
+    n_agents: int = 4  # vmas default is 3
+    package_mass: float = 5.0  # raise to make freezes hurt more
+    max_steps: int = 200
+    num_envs: int = 128  # parallel environments per rollout
+
+    # freezes in training: p ~ U[train_p_min, train_p_max], k from train_k_choices
+    train_p_min: float = 0.0
+    train_p_max: float = 0.0
+    train_k_choices: tuple[int, ...] = (5, 10, 20)
+    # ramp train_p_max up from 0 over this fraction of training (0 = off)
+    freeze_curriculum: float = 0.0
+    max_frozen: int = 1  # max robots frozen at once
+
+    # policy inputs
+    teammate_obs: bool = False  # teammate list (change 3)
+    teammate_flag: bool = False  # backup 1
+    prev_action_obs: bool = False  # own previous action
+
+    # model
+    hidden: int = 128
+    recurrent: bool = False  # gru (change 3)
+
+    # changes
+    critic_freeze_info: bool = False  # change 1
+    mask_frozen_loss: bool = False  # change 2
+    aux_freeze_head: bool = False  # change 3: aux freeze head
+    aux_coef: float = 0.5
+    beam_level_coef: float = 0.0  # backup 2: tilt penalty
+
+    # ppo
+    total_frames: int = 6_000_000  # total env steps
+    rollout_len: int = 100  # steps per env per rollout
+    lr: float = 3e-4
+    reward_scale: float = 0.1  # balance reward is 100x distance
+    gamma: float = 0.99
+    gae_lambda: float = 0.95
+    clip_eps: float = 0.2
+    ppo_epochs: int = 4
+    minibatches: int = 4
+    entropy_coef: float = 0.0
+    value_coef: float = 0.5
+    max_grad_norm: float = 1.0
+    init_log_std: float = -0.5
+
+    # logging
+    log_every: int = 1  # rollouts
+    save_every: int = 50  # rollouts
+
+    def to_json(self) -> str:
+        return json.dumps(dataclasses.asdict(self), indent=2)
+
+    @classmethod
+    def from_json(cls, text: str) -> "Config":
+        data = json.loads(text)
+        data["train_k_choices"] = tuple(data["train_k_choices"])
+        known = {f.name for f in dataclasses.fields(cls)}
+        return cls(**{k: v for k, v in data.items() if k in known})
+
+
+# presets
+
+_FREEZE_TRAINING = dict(train_p_min=0.0, train_p_max=0.2)
+_FULL = dict(
+    **_FREEZE_TRAINING,
+    critic_freeze_info=True,
+    mask_frozen_loss=True,
+    teammate_obs=True,
+    prev_action_obs=True,
+    recurrent=True,
+    aux_freeze_head=True,
+)
+
+PRESETS: dict[str, dict] = {
+    # baselines
+    "baseline": dict(),  # no freezes in training
+    "baseline_freeze": dict(**_FREEZE_TRAINING),  # trained with freezes
+    # cheap changes first
+    "critic": dict(**_FREEZE_TRAINING, critic_freeze_info=True),
+    "critic_mask": dict(**_FREEZE_TRAINING, critic_freeze_info=True, mask_frozen_loss=True),
+    # full method
+    "full": dict(**_FULL),
+    # backup 1 / upper bound: true flag
+    "full_flag": dict(**_FULL, teammate_flag=True),
+    # ablations
+    "full_no_critic": {**_FULL, "critic_freeze_info": False},
+    "full_no_mask": {**_FULL, "mask_frozen_loss": False},
+    "full_no_aux": {**_FULL, "aux_freeze_head": False},
+    "full_no_gru": {**_FULL, "recurrent": False},
+    "full_no_teammates": {**_FULL, "teammate_obs": False},
+    "full_no_freeze_training": {**_FULL, "train_p_min": 0.0, "train_p_max": 0.0},
+}
+
+
+def _parse_bool(text: str) -> bool:
+    if text.lower() in ("1", "true", "yes", "y"):
+        return True
+    if text.lower() in ("0", "false", "no", "n"):
+        return False
+    raise argparse.ArgumentTypeError(f"expected true/false, got {text!r}")
+
+
+def add_config_args(parser: argparse.ArgumentParser) -> None:
+    # one --flag per config field
+    for f in dataclasses.fields(Config):
+        flag = "--" + f.name.replace("_", "-")
+        if f.type in ("bool", bool):
+            parser.add_argument(flag, type=_parse_bool, default=None, metavar="BOOL")
+        elif f.name == "train_k_choices":
+            parser.add_argument(flag, type=int, nargs="+", default=None)
+        else:
+            kind = {"int": int, "float": float, "str": str}[str(f.type)]
+            parser.add_argument(flag, type=kind, default=None)
+
+
+def config_from_args(args: argparse.Namespace) -> Config:
+    # defaults < preset < command line
+    overrides: dict = {}
+    preset = getattr(args, "preset", None)
+    if preset:
+        if preset not in PRESETS:
+            raise SystemExit(f"unknown preset {preset!r}; choose from {sorted(PRESETS)}")
+        overrides.update(PRESETS[preset])
+        overrides.setdefault("run_name", preset)
+    for f in dataclasses.fields(Config):
+        value = getattr(args, f.name, None)
+        if value is not None:
+            overrides[f.name] = tuple(value) if f.name == "train_k_choices" else value
+    return Config(**overrides)
