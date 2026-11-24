@@ -1,0 +1,83 @@
+import pytest
+import torch
+
+from freezemarl.freeze_env import FrozenBalance, expected_frozen_fraction
+
+
+def make_env(**kwargs):
+    defaults = dict(num_envs=4, n_agents=4, seed=0)
+    defaults.update(kwargs)
+    return FrozenBalance(**defaults)
+
+
+def test_expected_frozen_fraction_matches_feedback_numbers():
+    assert expected_frozen_fraction(0.2, 20) == pytest.approx(0.8)
+    assert expected_frozen_fraction(0.05, 20) == pytest.approx(0.5)
+
+
+def test_freezes_last_k_steps_with_a_gap_between_them():
+    env = make_env(num_envs=1)
+    env.set_freeze_distribution(1.0, 1.0, (3,))  # a freeze starts whenever it can
+    env.reset()
+    pattern = []
+    zero = torch.zeros(1, 4, 2)
+    for _ in range(9):
+        ob, _, done, _ = env.step(zero)
+        if done.any():
+            break
+        pattern.append(int(ob.frozen.sum()))
+    # frozen 3 steps, 1 free step, then the next freeze
+    assert pattern[:8] == [1, 1, 1, 0, 1, 1, 1, 0][: len(pattern[:8])]
+    assert max(pattern) == 1  # never more than one robot at a time
+
+
+def test_frozen_robot_ignores_its_action():
+    actions_a = torch.zeros(2, 4, 2)
+    actions_b = torch.zeros(2, 4, 2)
+    actions_b[:, 0] = 1.0  # robot 0 tries to push hard in run B only
+    positions = []
+    for actions in (actions_a, actions_b):
+        env = make_env(num_envs=2, seed=3)
+        env.reset()
+        env.remaining[:, 0] = 5  # robot 0 frozen in both envs
+        env.freeze_k[:, 0] = 5
+        env.step(actions)
+        positions.append(env.agents[0].state.pos.clone())
+    assert torch.allclose(positions[0], positions[1])
+
+
+def test_unfrozen_robot_does_use_its_action():
+    actions_b = torch.zeros(2, 4, 2)
+    actions_b[:, 0] = 1.0
+    positions = []
+    for actions in (torch.zeros(2, 4, 2), actions_b):
+        env = make_env(num_envs=2, seed=3)
+        env.reset()
+        env.step(actions)
+        positions.append(env.agents[0].state.pos.clone())
+    assert not torch.allclose(positions[0], positions[1])
+
+
+def test_observation_shapes_and_teammate_list():
+    env = make_env(teammate_obs=True, teammate_flag=True, prev_action_obs=True, critic_freeze_info=True)
+    ob = env.reset()
+    N, A = 4, 4
+    assert ob.obs.shape == (N, A, env.base_obs_dim + 2)
+    assert ob.team.shape == (N, A, A - 1, 5)
+    assert ob.critic.shape == (N, env.critic_dim)
+    env.remaining[:, 1] = 4
+    ob = env._observe()
+    # robot 0 sees one frozen teammate, robot 1 sees none
+    assert torch.all(ob.team[:, 0, :, -1].sum(-1) == 1)
+    assert torch.all(ob.team[:, 1, :, -1].sum(-1) == 0)
+    assert torch.all(ob.teammate_frozen[:, 0]) and not ob.teammate_frozen[:, 1].any()
+
+
+def test_teammate_relative_positions_are_correct():
+    env = make_env(teammate_obs=True)
+    ob = env.reset()
+    pos = torch.stack([a.state.pos for a in env.agents], dim=1)
+    # robot 0's teammates are robots 1, 2, 3 in some order
+    expected = (pos[:, 1:] - pos[:, :1]).sort(dim=1).values
+    got = ob.team[:, 0, :, :2].sort(dim=1).values
+    assert torch.allclose(got, expected, atol=1e-6)
