@@ -104,9 +104,10 @@ def main() -> None:
         raise SystemExit(f"no eval.csv files under {args.runs}/ (run freezemarl.evaluate first)")
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    plot_metric(rows, args.methods, "success", "p", "freeze probability p", out / "success_vs_p.png")
-    plot_metric(rows, args.methods, "success", "frozen_frac", "fraction of steps with a robot frozen",
-                out / "success_vs_frozen_frac.png")
+    for main_metric in ("success", "progress"):
+        plot_metric(rows, args.methods, main_metric, "p", "freeze probability p", out / f"{main_metric}_vs_p.png")
+        plot_metric(rows, args.methods, main_metric, "frozen_frac", "fraction of steps with a robot frozen",
+                    out / f"{main_metric}_vs_frozen_frac.png")
     for metric in args.metrics:
         plot_metric(rows, args.methods, metric, "p", "freeze probability p", out / f"{metric}_vs_p.png")
 

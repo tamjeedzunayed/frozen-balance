@@ -168,6 +168,9 @@ class FrozenBalance:
             teammate_frozen=others > 0,
         )
 
+    def package_dist(self) -> torch.Tensor:
+        return (self.scenario.package.state.pos - self.scenario.package.goal.state.pos).norm(dim=-1)
+
     def beam_tilt(self) -> torch.Tensor:
         # radians from horizontal, [N]
         rot = self.scenario.line.state.rot.squeeze(-1) % torch.pi
@@ -218,6 +221,7 @@ class FrozenBalance:
             "success": success & dones,
             "truncated": truncated,
             "terminal_critic": terminal_critic,
+            "package_dist": self.package_dist(),  # before reset -> final distance
             "ep_return": self.ep_return.clone(),
             "ep_len": self.ep_len.clone(),
         }

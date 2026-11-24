@@ -13,7 +13,7 @@ from .freeze_env import FrozenBalance, expected_frozen_fraction
 
 EVAL_FIELDS = [
     "run_name", "seed", "p", "k", "episodes", "expected_frozen_frac", "frozen_frac",
-    "success", "fell", "return", "time_to_goal", "mean_tilt", "tilt_after_freeze",
+    "success", "progress", "fell", "return", "time_to_goal", "mean_tilt", "tilt_after_freeze",
     "recovery_steps", "det_acc_self", "det_acc_team", "det_latency", "det_miss_rate",
 ]
 TILT_WINDOW = 10  # tilt averaged over this many steps after a freeze starts
@@ -41,6 +41,8 @@ def evaluate_cell(env: FrozenBalance, actor, p: float, k: int, stochastic: bool 
     env.set_freeze_distribution(p, p, (k,))
     ob = env.reset()
     h = actor.initial_state(N * A, dev)
+    start_dist = env.package_dist()
+    final_dist = start_dist.clone()
 
     active = torch.ones(N, dtype=torch.bool, device=dev)  # still in its first episode
     ep_return = torch.zeros(N, device=dev)
@@ -110,6 +112,7 @@ def evaluate_cell(env: FrozenBalance, actor, p: float, k: int, stochastic: bool 
         ob, reward, done, info = env.step(action.view(N, A, -1))
         steps += active.float()
         ep_return += torch.where(active, reward, torch.zeros_like(reward))
+        final_dist = torch.where(active, info["package_dist"], final_dist)
         ended = done & active
         success |= info["success"] & ended
         fell |= info["fell"] & ended
@@ -123,6 +126,9 @@ def evaluate_cell(env: FrozenBalance, actor, p: float, k: int, stochastic: bool 
 
     n_freezes = len(latencies) + misses
     ttg = time_to_goal[~time_to_goal.isnan()]
+    # fraction of start distance covered, fall = 0
+    progress = ((start_dist - final_dist) / start_dist.clamp(min=1e-6)).clamp(0, 1)
+    progress = torch.where(fell, torch.zeros_like(progress), progress)
     return {
         "p": p,
         "k": k,
@@ -130,6 +136,7 @@ def evaluate_cell(env: FrozenBalance, actor, p: float, k: int, stochastic: bool 
         "expected_frozen_frac": round(expected_frozen_fraction(p, k), 4),
         "frozen_frac": round((frozen_steps / steps.clamp(min=1)).mean().item(), 4),
         "success": round(success.float().mean().item(), 4),
+        "progress": round(progress.mean().item(), 4),
         "fell": round(fell.float().mean().item(), 4),
         "return": round(ep_return.mean().item(), 3),
         "time_to_goal": round(ttg.mean().item(), 2) if ttg.numel() else "",
@@ -156,7 +163,7 @@ def evaluate_run(run: str | Path, ps, ks, episodes: int, device: str, seed: int,
             rows.append(row)
             print(
                 f"[eval] {cfg.run_name} s{cfg.seed} p={p:<5} k={k:<3} success {row['success']:.3f} "
-                f"fell {row['fell']:.3f} frozen {row['frozen_frac']:.3f} return {row['return']:.1f}"
+                f"progress {row['progress']:.3f} fell {row['fell']:.3f} frozen {row['frozen_frac']:.3f} return {row['return']:.1f}"
             )
     run_path = Path(run)
     out = (run_path if run_path.is_dir() else run_path.parent) / "eval.csv"
