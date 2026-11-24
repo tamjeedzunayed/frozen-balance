@@ -31,6 +31,21 @@ def test_freezes_last_k_steps_with_a_gap_between_them():
     assert max(pattern) == 1  # never more than one robot at a time
 
 
+def test_reseed_gives_the_same_start_layouts():
+    env = make_env(num_envs=3)
+    starts = []
+    for _ in range(2):
+        env.reseed(7)
+        env.reset()
+        starts.append(torch.stack([env.scenario.package.state.pos, env.scenario.package.goal.state.pos]).clone())
+        env.step(torch.rand(3, 4, 2))  # move things around before the next reset
+    assert torch.allclose(starts[0], starts[1])
+    env.reseed(8)
+    env.reset()
+    other = torch.stack([env.scenario.package.state.pos, env.scenario.package.goal.state.pos])
+    assert not torch.allclose(starts[0], other)
+
+
 def test_frozen_robot_ignores_its_action():
     actions_a = torch.zeros(2, 4, 2)
     actions_b = torch.zeros(2, 4, 2)

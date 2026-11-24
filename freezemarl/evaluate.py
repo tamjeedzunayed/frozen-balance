@@ -35,10 +35,12 @@ def gap_to_beam(env: FrozenBalance) -> torch.Tensor:
 
 
 @torch.no_grad()
-def evaluate_cell(env: FrozenBalance, actor, p: float, k: int, stochastic: bool = False) -> dict:
+def evaluate_cell(env: FrozenBalance, actor, p: float, k: int, stochastic: bool = False, seed: int = 1000) -> dict:
     N, A = env.num_envs, env.n_agents
     dev = env.device
     env.set_freeze_distribution(p, p, (k,))
+    # same start layouts for every (p, k) cell
+    env.reseed(seed)
     ob = env.reset()
     h = actor.initial_state(N * A, dev)
     start_dist = env.package_dist()
@@ -159,7 +161,7 @@ def evaluate_run(run: str | Path, ps, ks, episodes: int, device: str, seed: int,
     rows = []
     for k in ks:
         for p in ps:
-            row = {"run_name": cfg.run_name, "seed": cfg.seed, **evaluate_cell(env, actor, p, k, stochastic)}
+            row = {"run_name": cfg.run_name, "seed": cfg.seed, **evaluate_cell(env, actor, p, k, stochastic, seed)}
             rows.append(row)
             print(
                 f"[eval] {cfg.run_name} s{cfg.seed} p={p:<5} k={k:<3} success {row['success']:.3f} "

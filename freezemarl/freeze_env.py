@@ -168,6 +168,11 @@ class FrozenBalance:
             teammate_frozen=others > 0,
         )
 
+    def reseed(self, seed: int) -> None:
+        # same seed -> same start layouts
+        self.env.seed(seed)
+        self.generator.manual_seed(seed + 12345)
+
     def package_dist(self) -> torch.Tensor:
         return (self.scenario.package.state.pos - self.scenario.package.goal.state.pos).norm(dim=-1)
 
