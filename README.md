@@ -24,6 +24,12 @@ method and the true flag version, 4 ablations.
     python scripts/run_experiments.py --phase 3 --seeds 0 1 2
     python scripts/run_experiments.py --phase 4 --seeds 0 1 2
 
+`--jobs N` runs N (preset, seed) jobs at the same time, logs go in
+`runs/logs/`. On my laptop 8 jobs on CPU get about 35k frames/s vs 8k for one
+job. The GPU was slower unless I used a lot more envs, so I stayed on CPU.
+Options the runner doesn't know (like `--n-agents 3 --max-steps 400`) get passed
+on to training.
+
 Or one at a time:
 
     python -m freezemarl.train --preset baseline --seed 0
