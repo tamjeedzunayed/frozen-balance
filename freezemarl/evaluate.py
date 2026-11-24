@@ -44,7 +44,7 @@ def evaluate_cell(env: FrozenBalance, actor, p: float, k: int, stochastic: bool 
     ob = env.reset()
     h = actor.initial_state(N * A, dev)
     start_dist = env.package_dist()
-    final_dist = start_dist.clone()
+    closest_dist = start_dist.clone()  # closest the package got
 
     active = torch.ones(N, dtype=torch.bool, device=dev)  # still in its first episode
     ep_return = torch.zeros(N, device=dev)
@@ -114,7 +114,7 @@ def evaluate_cell(env: FrozenBalance, actor, p: float, k: int, stochastic: bool 
         ob, reward, done, info = env.step(action.view(N, A, -1))
         steps += active.float()
         ep_return += torch.where(active, reward, torch.zeros_like(reward))
-        final_dist = torch.where(active, info["package_dist"], final_dist)
+        closest_dist = torch.where(active, torch.minimum(closest_dist, info["package_dist"]), closest_dist)
         ended = done & active
         success |= info["success"] & ended
         fell |= info["fell"] & ended
@@ -128,8 +128,8 @@ def evaluate_cell(env: FrozenBalance, actor, p: float, k: int, stochastic: bool 
 
     n_freezes = len(latencies) + misses
     ttg = time_to_goal[~time_to_goal.isnan()]
-    # fraction of start distance covered, fall = 0
-    progress = ((start_dist - final_dist) / start_dist.clamp(min=1e-6)).clamp(0, 1)
+    # closest approach, not final pos (team often overshoots). fall = 0
+    progress = ((start_dist - closest_dist) / start_dist.clamp(min=1e-6)).clamp(0, 1)
     progress = torch.where(fell, torch.zeros_like(progress), progress)
     return {
         "p": p,

@@ -29,9 +29,9 @@ class FrozenBalance:
     def __init__(
         self,
         num_envs: int,
-        n_agents: int = 4,
+        n_agents: int = 3,
         package_mass: float = 5.0,
-        max_steps: int = 200,
+        max_steps: int = 400,
         max_frozen: int = 1,
         teammate_obs: bool = False,
         teammate_flag: bool = False,

@@ -5,6 +5,11 @@ every so often one of them freezes for k steps (its action gets replaced by zero
 force). All robots share one MAPPO policy. MAPPO is written in PyTorch on top of
 VMAS, no BenchMARL.
 
+I started with 4 robots and 200-step episodes (those runs are in
+`runs/4robots_200steps/`), but most episodes just ran out of time, and with 4
+robots and longer episodes the freezes barely hurt. So the default is now 3
+robots (the VMAS default) and 400 steps.
+
 ## Setup
 
     python -m venv ~/.venvs/4900i

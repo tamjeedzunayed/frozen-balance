@@ -17,9 +17,9 @@ class Config:
     out_dir: str = "runs"
 
     # env
-    n_agents: int = 4  # vmas default is 3
+    n_agents: int = 3  # vmas default, with 4 freezes barely matter
     package_mass: float = 5.0  # raise to make freezes hurt more
-    max_steps: int = 200
+    max_steps: int = 400  # 200 was too short
     num_envs: int = 128  # parallel environments per rollout
 
     # freezes in training: p ~ U[train_p_min, train_p_max], k from train_k_choices
