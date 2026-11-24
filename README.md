@@ -1,0 +1,38 @@
+# frozen-balance
+
+4900I project, stub D. Robots carry a package on a beam in VMAS Balance, and
+every so often one of them freezes for k steps (its action gets replaced by zero
+force). All robots share one MAPPO policy. MAPPO is written in PyTorch on top of
+VMAS, no BenchMARL.
+
+## Setup
+
+    python -m venv ~/.venvs/4900i
+    source ~/.venvs/4900i/Scripts/activate
+    pip install torch
+    pip install -r requirements.txt
+    pytest
+
+## Running
+
+Phases go in this order: 1 baselines, 2 critic and critic + masking, 3 full
+method and the true flag version, 4 ablations.
+
+    python scripts/run_experiments.py --phase 1 --quick --seeds 0   # quick check that everything runs
+    python scripts/run_experiments.py --phase 1 --seeds 0 1 2
+    python scripts/run_experiments.py --phase 2 --seeds 0 1 2
+    python scripts/run_experiments.py --phase 3 --seeds 0 1 2
+    python scripts/run_experiments.py --phase 4 --seeds 0 1 2
+
+Or one at a time:
+
+    python -m freezemarl.train --preset baseline --seed 0
+    python -m freezemarl.evaluate runs/baseline_s0 --p 0 0.01 0.02 0.05 0.1 0.2 --k 5 10 20
+    python -m freezemarl.plot --runs runs --out results
+    python scripts/render.py runs/baseline_s0 --p 0.05 --k 20
+
+Settings and presets are in `freezemarl/config.py`. Any setting can be changed
+from the command line, e.g. `--package-mass 10`.
+
+Each run is saved in `runs/<preset>_s<seed>/` (config.json, train_log.csv,
+model.pt, eval.csv).
