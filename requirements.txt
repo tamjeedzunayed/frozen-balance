@@ -1,0 +1,7 @@
+# install torch first (pick the build on pytorch.org)
+torch>=2.2
+vmas>=1.4
+numpy
+matplotlib
+pytest
+imageio  # for render.py
