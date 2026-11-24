@@ -25,7 +25,7 @@ def default_threads(jobs: int) -> int:
 
 
 def run_job(name: str, commands: list[list[str]], log_path: Path | None, threads: int | None, dry: bool) -> bool:
-    env = dict(os.environ)
+    env = dict(os.environ, PYTHONUNBUFFERED="1")  # so the log updates live
     if threads:
         env["OMP_NUM_THREADS"] = env["MKL_NUM_THREADS"] = str(threads)
     if dry:
