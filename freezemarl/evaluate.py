@@ -152,7 +152,8 @@ def evaluate_cell(env: FrozenBalance, actor, p: float, k: int, stochastic: bool 
     }
 
 
-def evaluate_run(run: str | Path, ps, ks, episodes: int, device: str, seed: int, stochastic: bool) -> list[dict]:
+def evaluate_run(run: str | Path, ps, ks, episodes: int, device: str, seed: int, stochastic: bool,
+                 out_name: str = "eval.csv") -> list[dict]:
     def factory(cfg):
         cfg.device = device
         return FrozenBalance.from_config(cfg, num_envs=episodes, seed=seed)
@@ -168,7 +169,7 @@ def evaluate_run(run: str | Path, ps, ks, episodes: int, device: str, seed: int,
                 f"progress {row['progress']:.3f} fell {row['fell']:.3f} frozen {row['frozen_frac']:.3f} return {row['return']:.1f}"
             )
     run_path = Path(run)
-    out = (run_path if run_path.is_dir() else run_path.parent) / "eval.csv"
+    out = (run_path if run_path.is_dir() else run_path.parent) / out_name
     with open(out, "w", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=EVAL_FIELDS)
         writer.writeheader()
@@ -186,9 +187,10 @@ def main() -> None:
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--seed", type=int, default=1000, help="evaluation seed (differs from training seeds)")
     parser.add_argument("--stochastic", action="store_true", help="sample actions instead of using the mean")
+    parser.add_argument("--out-name", default="eval.csv", help="file name for the results, inside each run folder")
     args = parser.parse_args()
     for run in args.runs:
-        evaluate_run(run, args.p, args.k, args.episodes, args.device, args.seed, args.stochastic)
+        evaluate_run(run, args.p, args.k, args.episodes, args.device, args.seed, args.stochastic, args.out_name)
 
 
 if __name__ == "__main__":

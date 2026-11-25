@@ -96,6 +96,8 @@ _FULL = dict(
     aux_freeze_head=True,
 )
 
+_NOGRU = {**_FULL, "recurrent": False}
+
 PRESETS: dict[str, dict] = {
     # baselines
     "baseline": dict(),  # no freezes in training
@@ -128,6 +130,14 @@ PRESETS: dict[str, dict] = {
     # full_flag beat baseline_freeze at 12M but full didn't. try without the true flag
     "full_accel": {**_FULL, "teammate_accel": True},
     "full_predflag": {**_FULL, "teammate_accel": True, "teammate_flag": True, "pred_flag": True},
+    # full_no_gru was best at 12M, take one part out at a time
+    "nogru_no_critic": {**_NOGRU, "critic_freeze_info": False},
+    "nogru_no_mask": {**_NOGRU, "mask_frozen_loss": False},
+    "nogru_no_aux": {**_NOGRU, "aux_freeze_head": False},
+    "nogru_no_teammates": {**_NOGRU, "teammate_obs": False},
+    "nogru_no_prevact": {**_NOGRU, "prev_action_obs": False},
+    "nogru_no_freeze_training": {**_NOGRU, "train_p_min": 0.0, "train_p_max": 0.0},
+    "nogru_flag": {**_NOGRU, "teammate_flag": True},
 }
 
 

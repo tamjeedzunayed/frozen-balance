@@ -32,6 +32,13 @@ LABELS = {
     "critic_beam005": "critic + small beam-level penalty",
     "full_accel": "Full + teammate acceleration",
     "full_predflag": "Full + predicted teammate flag",
+    "nogru_no_critic": "No GRU, no critic freeze info",
+    "nogru_no_mask": "No GRU, no masked loss",
+    "nogru_no_aux": "No GRU, no detection head",
+    "nogru_no_teammates": "No GRU, no teammate inputs",
+    "nogru_no_prevact": "No GRU, no previous action",
+    "nogru_no_freeze_training": "No GRU, no freeze training",
+    "nogru_flag": "No GRU + true teammate flag",
 }
 
 

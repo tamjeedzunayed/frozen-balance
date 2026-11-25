@@ -19,6 +19,8 @@ PHASES = {
     5: ["critic_epochs10", "critic_vnorm", "critic_bonus", "critic_curriculum", "critic_hard", "critic_beam"],
     6: ["critic_sepclip", "critic_gamma995", "critic_upweight", "critic_beam005"],
     7: ["full_accel", "full_predflag"],
+    8: ["nogru_no_critic", "nogru_no_mask", "nogru_no_aux", "nogru_no_teammates", "nogru_no_prevact",
+        "nogru_no_freeze_training", "nogru_flag"],
 }
 
 

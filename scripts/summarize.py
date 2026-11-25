@@ -16,11 +16,11 @@ from freezemarl.config import PRESETS  # noqa: E402
 CELLS = [(5, 0.0), (5, 0.2), (10, 0.1), (20, 0.05), (20, 0.2)]
 
 
-def load(dirs: list[str], merge: bool = False) -> dict:
+def load(dirs: list[str], merge: bool = False, file: str = "eval.csv") -> dict:
     # {label: {seed: [rows]}}, merge pools the same preset across folders
     out: dict = defaultdict(lambda: defaultdict(list))
     for d in dirs:
-        for path in sorted(Path(d).glob("*/eval.csv")):
+        for path in sorted(Path(d).glob(f"*/{file}")):
             m = re.fullmatch(r"(.+)_s(\d+)", path.parent.name)
             if not m:
                 continue
@@ -73,12 +73,13 @@ def main() -> None:
     parser.add_argument("--out", default=None, help="also save the tables to this Markdown file")
     parser.add_argument("--merge", action="store_true", help="pool the same preset across directories")
     parser.add_argument("--only", nargs="+", default=None, help="only these presets")
+    parser.add_argument("--file", default="eval.csv", help="which results file in each run folder")
     args = parser.parse_args()
-    data = load(args.dirs, args.merge)
+    data = load(args.dirs, args.merge, args.file)
     if args.only:
         data = {k: v for k, v in data.items() if k.split("/")[-1] in args.only}
     if not data:
-        raise SystemExit(f"no <preset>_s<seed>/eval.csv found under {args.dirs}")
+        raise SystemExit(f"no <preset>_s<seed>/{args.file} found under {args.dirs}")
     text = "\n\n".join(f"**{m}** (mean ± sd over seeds)\n\n{table(data, m)}" for m in args.metrics) + "\n"
     print(text)
     if args.out:

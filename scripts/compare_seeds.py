@@ -52,10 +52,11 @@ def main() -> None:
     parser.add_argument("--metric", default="success")
     parser.add_argument("--p", default=None, help="comma-separated p values to average over, e.g. 0.1,0.2 (default: all p > 0)")
     parser.add_argument("--out", default=None, help="also save the table to this Markdown file")
+    parser.add_argument("--file", default="eval.csv", help="which results file in each run folder")
     args = parser.parse_args()
 
     ps = [float(q) for q in args.p.split(",")] if args.p else None
-    data = load([args.dir])
+    data = load([args.dir], file=args.file)
     values = {}
     for name in args.presets:
         if name not in data:
