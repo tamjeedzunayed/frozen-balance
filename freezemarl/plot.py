@@ -20,6 +20,12 @@ LABELS = {
     "critic_mask": "+ critic + loss masking",
     "full": "Full method",
     "full_flag": "Full + true flag (upper bound)",
+    "full_no_critic": "Full, no critic freeze info",
+    "full_no_mask": "Full, no masked loss",
+    "full_no_aux": "Full, no detection head",
+    "full_no_gru": "Full without the GRU",
+    "full_no_teammates": "Full, no teammate inputs",
+    "full_no_freeze_training": "Full, no freeze training",
     "critic_epochs10": "critic + 10 PPO epochs",
     "critic_vnorm": "critic + value normalisation",
     "critic_bonus": "critic + success bonus",
@@ -39,6 +45,37 @@ LABELS = {
     "nogru_no_prevact": "No GRU, no previous action",
     "nogru_no_freeze_training": "No GRU, no freeze training",
     "nogru_flag": "No GRU + true teammate flag",
+}
+
+
+REFERENCE = "baseline_freeze"
+# same colour for a method in every figure
+FIXED_COLORS = {"baseline": "tab:blue", "critic": "tab:orange", "full": "tab:green", "full_flag": "tab:red",
+                "full_no_gru": "tab:purple"}
+
+# groups of related methods, one set of figures each
+GROUPS = {
+    "1_main": ("Main comparison", ["baseline", "baseline_freeze", "critic", "full", "full_flag"]),
+    "2_no_gru": ("The full method with and without the GRU",
+                 ["baseline_freeze", "critic", "full", "full_no_gru", "full_flag"]),
+    "3_detection": ("Other ways to tell the policy about frozen teammates",
+                    ["baseline_freeze", "full", "full_flag", "full_accel", "full_predflag"]),
+    "4_gru_ablations": ("Full method (GRU), one part removed",
+                        ["baseline_freeze", "full", "full_no_critic", "full_no_mask", "full_no_aux",
+                         "full_no_teammates", "full_no_freeze_training"]),
+    "5_nogru_ablations": ("Full method without the GRU, one part removed",
+                          ["baseline_freeze", "full_no_gru", "nogru_no_critic", "nogru_no_mask", "nogru_no_aux",
+                           "nogru_no_teammates"]),
+    "6_nogru_more": ("Full method without the GRU, more variants",
+                     ["baseline_freeze", "full_no_gru", "nogru_no_prevact", "nogru_no_freeze_training", "nogru_flag"]),
+    "7_critic_training": ("critic with other training settings",
+                          ["baseline_freeze", "critic", "critic_epochs10", "critic_vnorm", "critic_sepclip",
+                           "critic_gamma995"]),
+    "8_critic_reward": ("critic with other rewards or loss weights",
+                        ["baseline_freeze", "critic", "critic_bonus", "critic_beam", "critic_beam005",
+                         "critic_upweight"]),
+    "9_critic_freezes": ("critic with other freeze settings in training",
+                         ["baseline_freeze", "critic", "critic_mask", "critic_curriculum", "critic_hard"]),
 }
 
 
@@ -82,14 +119,29 @@ def aggregate(rows, methods, metric, x_key):
     return out
 
 
-def plot_metric(rows, methods, metric, x_key, xlabel, out_path: Path) -> None:
+def plot_metric(rows, methods, metric, x_key, xlabel, out_path: Path, title: str | None = None,
+                reference: str | None = None) -> None:
     data = aggregate(rows, methods, metric, x_key)
     if not data:
         print(f"[plot] no data for {metric}")
         return
     ks = sorted({k for by_k in data.values() for k in by_k})
-    fig, axes = plt.subplots(1, len(ks), figsize=(5 * len(ks), 4), sharey=True, squeeze=False)
+    fig, axes = plt.subplots(1, len(ks), figsize=(5 * len(ks), 4.6), sharey=True, squeeze=False)
     order = [m for m in (methods or LABELS) if m in data] + [m for m in data if m not in (methods or LABELS)]
+    free = iter(["tab:brown", "tab:pink", "tab:olive", "tab:cyan", "tab:blue", "tab:orange", "tab:green", "tab:red"])
+    used = {FIXED_COLORS[m] for m in order if m in FIXED_COLORS}
+    color_of = {}
+    for m in order:
+        if m == reference:
+            color_of[m] = "0.45"
+        elif m in FIXED_COLORS:
+            color_of[m] = FIXED_COLORS[m]
+        else:
+            c = next(free)
+            while c in used:
+                c = next(free)
+            used.add(c)
+            color_of[m] = c
     for ax, k in zip(axes[0], ks):
         for method in order:
             pts = data[method].get(k)
@@ -97,14 +149,29 @@ def plot_metric(rows, methods, metric, x_key, xlabel, out_path: Path) -> None:
                 continue
             xs, ms, cis, ns = zip(*pts)
             label = f"{LABELS.get(method, method)} (n={max(ns)})"
-            ax.plot(xs, ms, marker="o", label=label)
-            ax.fill_between(xs, [m - c for m, c in zip(ms, cis)], [m + c for m, c in zip(ms, cis)], alpha=0.2)
+            if method == reference:  # thin grey dashed line, no band
+                ax.plot(xs, ms, ls="--", lw=1.2, color=color_of[method], label=label + ", reference")
+                continue
+            ax.plot(xs, ms, marker="o", ms=4, color=color_of[method], label=label)
+            ax.fill_between(xs, [m - c for m, c in zip(ms, cis)], [m + c for m, c in zip(ms, cis)],
+                            color=color_of[method], alpha=0.12)
         ax.set_title(f"freeze length k = {k}")
         ax.set_xlabel(xlabel)
         ax.grid(alpha=0.3)
     axes[0][0].set_ylabel(metric.replace("_", " "))
-    axes[0][-1].legend(fontsize=8)
-    fig.tight_layout()
+    # legend under the panels
+    handles, labels = {}, []
+    for ax in axes[0]:
+        for h, lab in zip(*ax.get_legend_handles_labels()):
+            if lab not in handles:
+                handles[lab] = h
+                labels.append(lab)
+    rows = math.ceil(len(labels) / 3)
+    fig.legend([handles[lab] for lab in labels], labels, loc="lower center", ncol=min(3, len(labels)), fontsize=9,
+               frameon=False)
+    if title:
+        fig.suptitle(title)
+    fig.tight_layout(rect=(0, 0.06 * rows + 0.02, 1, 1))
     fig.savefig(out_path, dpi=150)
     plt.close(fig)
     print(f"[plot] saved {out_path}")
@@ -113,22 +180,48 @@ def plot_metric(rows, methods, metric, x_key, xlabel, out_path: Path) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--runs", default="runs")
+    parser.add_argument("--context", nargs="*", default=[],
+                        help="more run folders whose runs are added to the figures (seeds pooled), but only to "
+                             "groups that --runs already has methods for. For comparing a batch with methods "
+                             "trained in an earlier one")
     parser.add_argument("--out", default="results")
     parser.add_argument("--methods", nargs="*", default=None, help="run names to include, in legend order")
     parser.add_argument("--metrics", nargs="*", default=["fell", "tilt_after_freeze", "recovery_steps"])
     args = parser.parse_args()
 
     rows = load_rows(Path(args.runs))
+    own = {r["run_name"] for r in rows}
+    rows += [r for d in args.context for r in load_rows(Path(d))]
     if not rows:
         raise SystemExit(f"no eval.csv files under {args.runs}/ (run freezemarl.evaluate first)")
     out = Path(args.out)
+    if args.methods:
+        plot_set(rows, args.methods, args.metrics, out)
+        return
+    have = {r["run_name"] for r in rows}
+    grouped = set()
+    for name, (title, methods) in GROUPS.items():
+        grouped.update(methods)
+        main_methods = GROUPS["1_main"][1]
+        # skip groups that only repeat the main figure
+        adds = name == "1_main" or any(m in own and m not in main_methods for m in methods)
+        if adds and sum(m in own for m in methods if m != REFERENCE) >= 2:
+            plot_set(rows, [m for m in methods if m in have], args.metrics, out / name, title, REFERENCE)
+    other = sorted(own - grouped)
+    if other:
+        plot_set(rows, ([REFERENCE] if REFERENCE in have else []) + other, args.metrics, out / "other",
+                 "Other methods", REFERENCE)
+
+
+def plot_set(rows, methods, metrics, out: Path, title: str | None = None, reference: str | None = None) -> None:
     out.mkdir(parents=True, exist_ok=True)
     for main_metric in ("success", "progress"):
-        plot_metric(rows, args.methods, main_metric, "p", "freeze probability p", out / f"{main_metric}_vs_p.png")
-        plot_metric(rows, args.methods, main_metric, "frozen_frac", "fraction of steps with a robot frozen",
-                    out / f"{main_metric}_vs_frozen_frac.png")
-    for metric in args.metrics:
-        plot_metric(rows, args.methods, metric, "p", "freeze probability p", out / f"{metric}_vs_p.png")
+        plot_metric(rows, methods, main_metric, "p", "freeze probability p", out / f"{main_metric}_vs_p.png",
+                    title, reference)
+        plot_metric(rows, methods, main_metric, "frozen_frac", "fraction of steps with a robot frozen",
+                    out / f"{main_metric}_vs_frozen_frac.png", title, reference)
+    for metric in metrics:
+        plot_metric(rows, methods, metric, "p", "freeze probability p", out / f"{metric}_vs_p.png", title, reference)
 
 
 if __name__ == "__main__":
