@@ -15,10 +15,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from summarize import load  # noqa: E402
 
 
-def seed_values(by_seed: dict, metric: str) -> list[float]:
+def seed_values(by_seed: dict, metric: str, ps: list[float] | None = None) -> list[float]:
+    # per seed mean over the p > 0 cells (or ps)
+    keep = (lambda p: p > 0) if ps is None else (lambda p: any(abs(p - q) < 1e-9 for q in ps))
     out = []
     for seed in sorted(by_seed):
-        vals = [float(r[metric]) for r in by_seed[seed] if float(r["p"]) > 0 and r.get(metric, "") != ""]
+        vals = [float(r[metric]) for r in by_seed[seed] if keep(float(r["p"])) and r.get(metric, "") != ""]
         if vals:
             out.append(st.mean(vals))
     return out
@@ -48,17 +50,20 @@ def main() -> None:
     parser.add_argument("dir", help="runs folder, e.g. runs_12M")
     parser.add_argument("presets", nargs="+", help="presets to compare, every pair")
     parser.add_argument("--metric", default="success")
+    parser.add_argument("--p", default=None, help="comma-separated p values to average over, e.g. 0.1,0.2 (default: all p > 0)")
     parser.add_argument("--out", default=None, help="also save the table to this Markdown file")
     args = parser.parse_args()
 
+    ps = [float(q) for q in args.p.split(",")] if args.p else None
     data = load([args.dir])
     values = {}
     for name in args.presets:
         if name not in data:
             raise SystemExit(f"no runs of {name} under {args.dir}")
-        values[name] = seed_values(data[name], args.metric)
+        values[name] = seed_values(data[name], args.metric, ps)
 
-    lines = [f"**{args.metric}**, mean over p > 0 cells, one value per seed", "",
+    cells = "p > 0" if ps is None else "p in {" + ", ".join(f"{q:g}" for q in ps) + "}"
+    lines = [f"**{args.metric}**, mean over the {cells} cells, one value per seed", "",
              "| preset | seeds | mean ± sd | per seed |", "|---|---|---|---|"]
     for name, v in values.items():
         sd = st.stdev(v) if len(v) > 1 else 0.0
