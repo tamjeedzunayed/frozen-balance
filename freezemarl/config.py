@@ -62,6 +62,8 @@ class Config:
     max_grad_norm: float = 1.0
     init_log_std: float = -0.5
     value_norm: bool = False  # value normalisation (mappo paper)
+    separate_clip: bool = False  # separate grad clipping for actor / critic
+    freeze_upweight: float = 0.0  # upweight policy loss when a teammate is frozen
 
     # logging
     log_every: int = 1  # rollouts
@@ -117,6 +119,9 @@ PRESETS: dict[str, dict] = {
     "critic_curriculum": {**_CRITIC, "freeze_curriculum": 0.5},  # ramp freezes up over the first half
     "critic_hard": {**_CRITIC, "train_p_max": 0.4},  # train on more freezes than evaluated
     "critic_beam": {**_CRITIC, "beam_level_coef": 0.25},  # backup 2: keep the beam level
+    "critic_sepclip": {**_CRITIC, "separate_clip": True},  # value loss can't shrink the policy's update
+    "critic_gamma995": {**_CRITIC, "gamma": 0.995},  # longer horizon
+    "critic_upweight": {**_CRITIC, "freeze_upweight": 2.0},  # learn more from steps with a teammate frozen
 }
 
 

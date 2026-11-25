@@ -26,6 +26,9 @@ LABELS = {
     "critic_curriculum": "critic + freeze curriculum",
     "critic_hard": "critic + harder freezes (p up to 0.4)",
     "critic_beam": "critic + beam-level penalty",
+    "critic_sepclip": "critic + separate gradient clipping",
+    "critic_gamma995": "critic + gamma 0.995",
+    "critic_upweight": "critic + upweight freeze steps",
 }
 
 

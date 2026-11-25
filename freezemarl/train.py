@@ -134,7 +134,8 @@ def ppo_update(actor, critic, optimizer, data, cfg: Config, n_agents: int, vnorm
             entropy = dist.entropy().sum(-1)
             weight = (1.0 - frozen) if cfg.mask_frozen_loss else torch.ones_like(frozen)
 
-            policy_loss = clipped_policy_loss(new_logp, old_logp, adv_mb, cfg.clip_eps, weight)
+            policy_weight = weight * (1.0 + cfg.freeze_upweight * team_frozen) if cfg.freeze_upweight else weight
+            policy_loss = clipped_policy_loss(new_logp, old_logp, adv_mb, cfg.clip_eps, policy_weight)
             ent = masked_mean(entropy, weight)
             value = critic(data["critic_in"][:, e])
             value_loss = ((value - ret[:, e]) ** 2).mean()
@@ -149,7 +150,11 @@ def ppo_update(actor, critic, optimizer, data, cfg: Config, n_agents: int, vnorm
 
             optimizer.zero_grad()
             loss.backward()
-            nn.utils.clip_grad_norm_(params, cfg.max_grad_norm)
+            if cfg.separate_clip:
+                nn.utils.clip_grad_norm_(actor.parameters(), cfg.max_grad_norm)
+                nn.utils.clip_grad_norm_(critic.parameters(), cfg.max_grad_norm)
+            else:
+                nn.utils.clip_grad_norm_(params, cfg.max_grad_norm)
             optimizer.step()
 
             with torch.no_grad():
