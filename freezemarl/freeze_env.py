@@ -38,6 +38,7 @@ class FrozenBalance:
         prev_action_obs: bool = False,
         critic_freeze_info: bool = False,
         beam_level_coef: float = 0.0,
+        success_bonus: float = 0.0,
         device: str | torch.device = "cpu",
         seed: int = 0,
     ):
@@ -50,6 +51,7 @@ class FrozenBalance:
         self.prev_action_obs = prev_action_obs
         self.critic_freeze_info = critic_freeze_info
         self.beam_level_coef = beam_level_coef
+        self.success_bonus = success_bonus
         self.device = torch.device(device)
         self.generator = torch.Generator(device=self.device).manual_seed(seed + 12345)
 
@@ -103,6 +105,7 @@ class FrozenBalance:
             prev_action_obs=cfg.prev_action_obs,
             critic_freeze_info=cfg.critic_freeze_info,
             beam_level_coef=cfg.beam_level_coef,
+            success_bonus=getattr(cfg, "success_bonus", 0.0),
             device=cfg.device,
             seed=seed,
         )
@@ -204,11 +207,13 @@ class FrozenBalance:
         applied = action.masked_fill(frozen.unsqueeze(-1), 0.0)
         base_obs, rews, dones, _ = self.env.step([applied[:, i] for i in range(self.n_agents)])
 
+        fell = self.scenario.on_the_ground.clone().bool()
+        success = self.env.world.is_overlapping(self.scenario.package, self.scenario.package.goal).clone().bool()
         reward = rews[0].clone()  # same team reward for everyone
         if self.beam_level_coef:
             reward = reward - self.beam_level_coef * self.beam_tilt()
-        fell = self.scenario.on_the_ground.clone().bool()
-        success = self.env.world.is_overlapping(self.scenario.package, self.scenario.package.goal).clone().bool()
+        if self.success_bonus:
+            reward = reward + self.success_bonus * success.float()
         truncated = dones & ~fell & ~success
 
         self.prev_action = action  # commanded action, not the applied one

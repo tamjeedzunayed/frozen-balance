@@ -45,6 +45,7 @@ class Config:
     aux_freeze_head: bool = False  # change 3: aux freeze head
     aux_coef: float = 0.5
     beam_level_coef: float = 0.0  # backup 2: tilt penalty
+    success_bonus: float = 0.0  # extra reward for reaching the goal
 
     # ppo
     total_frames: int = 6_000_000  # total env steps
@@ -60,6 +61,7 @@ class Config:
     value_coef: float = 0.5
     max_grad_norm: float = 1.0
     init_log_std: float = -0.5
+    value_norm: bool = False  # value normalisation (mappo paper)
 
     # logging
     log_every: int = 1  # rollouts
@@ -79,6 +81,7 @@ class Config:
 # presets
 
 _FREEZE_TRAINING = dict(train_p_min=0.0, train_p_max=0.2)
+_CRITIC = dict(**_FREEZE_TRAINING, critic_freeze_info=True)
 _FULL = dict(
     **_FREEZE_TRAINING,
     critic_freeze_info=True,
@@ -94,7 +97,7 @@ PRESETS: dict[str, dict] = {
     "baseline": dict(),  # no freezes in training
     "baseline_freeze": dict(**_FREEZE_TRAINING),  # trained with freezes
     # cheap changes first
-    "critic": dict(**_FREEZE_TRAINING, critic_freeze_info=True),
+    "critic": dict(**_CRITIC),
     "critic_mask": dict(**_FREEZE_TRAINING, critic_freeze_info=True, mask_frozen_loss=True),
     # full method
     "full": dict(**_FULL),
@@ -107,6 +110,13 @@ PRESETS: dict[str, dict] = {
     "full_no_gru": {**_FULL, "recurrent": False},
     "full_no_teammates": {**_FULL, "teammate_obs": False},
     "full_no_freeze_training": {**_FULL, "train_p_min": 0.0, "train_p_max": 0.0},
+    # other stuff on top of critic (full didn't beat baseline_freeze)
+    "critic_epochs10": {**_CRITIC, "ppo_epochs": 10},  # more PPO passes over each rollout
+    "critic_vnorm": {**_CRITIC, "value_norm": True},  # value normalisation
+    "critic_bonus": {**_CRITIC, "success_bonus": 20.0},  # reward for actually reaching the goal
+    "critic_curriculum": {**_CRITIC, "freeze_curriculum": 0.5},  # ramp freezes up over the first half
+    "critic_hard": {**_CRITIC, "train_p_max": 0.4},  # train on more freezes than evaluated
+    "critic_beam": {**_CRITIC, "beam_level_coef": 0.25},  # backup 2: keep the beam level
 }
 
 

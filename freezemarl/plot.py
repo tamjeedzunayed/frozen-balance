@@ -20,6 +20,12 @@ LABELS = {
     "critic_mask": "+ critic + loss masking",
     "full": "Full method",
     "full_flag": "Full + true flag (upper bound)",
+    "critic_epochs10": "critic + 10 PPO epochs",
+    "critic_vnorm": "critic + value normalisation",
+    "critic_bonus": "critic + success bonus",
+    "critic_curriculum": "critic + freeze curriculum",
+    "critic_hard": "critic + harder freezes (p up to 0.4)",
+    "critic_beam": "critic + beam-level penalty",
 }
 
 

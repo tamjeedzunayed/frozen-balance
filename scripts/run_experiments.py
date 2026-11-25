@@ -16,6 +16,7 @@ PHASES = {
     3: ["full", "full_flag"],
     4: ["full_no_critic", "full_no_mask", "full_no_aux", "full_no_gru", "full_no_teammates",
         "full_no_freeze_training"],
+    5: ["critic_epochs10", "critic_vnorm", "critic_bonus", "critic_curriculum", "critic_hard", "critic_beam"],
 }
 
 

@@ -96,3 +96,19 @@ def test_teammate_relative_positions_are_correct():
     expected = (pos[:, 1:] - pos[:, :1]).sort(dim=1).values
     got = ob.team[:, 0, :, :2].sort(dim=1).values
     assert torch.allclose(got, expected, atol=1e-6)
+
+
+def test_success_bonus_only_changes_the_training_reward():
+    rewards, returns = [], []
+    for bonus in (0.0, 20.0):
+        env = make_env(num_envs=2, seed=5, success_bonus=bonus)
+        env.reset()
+        # package on goal in env 0 -> success
+        env.scenario.package.set_pos(env.scenario.package.goal.state.pos[0], batch_index=0)
+        _, reward, done, info = env.step(torch.zeros(2, 4, 2))
+        assert bool(info["success"][0]) and not bool(info["success"][1])
+        rewards.append(reward)
+        returns.append(info["ep_return"])
+    assert rewards[1][0] - rewards[0][0] == pytest.approx(20.0)
+    assert rewards[1][1] == pytest.approx(float(rewards[0][1]))
+    assert torch.allclose(returns[0], returns[1])  # logged task return is unchanged

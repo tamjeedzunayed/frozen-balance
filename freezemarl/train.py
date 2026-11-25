@@ -23,7 +23,38 @@ LOG_FIELDS = [
 ]
 
 
-def collect_rollout(env: FrozenBalance, actor, critic, cfg: Config, ob, h):
+class ValueNorm:
+    # running mean/std of the value targets (mappo paper)
+    def __init__(self, beta: float = 0.999, eps: float = 1e-5):
+        self.beta, self.eps = beta, eps
+        self.mean = self.sq = self.weight = 0.0
+
+    def update(self, x: torch.Tensor) -> None:
+        b = self.beta
+        self.mean = b * self.mean + (1 - b) * x.mean().item()
+        self.sq = b * self.sq + (1 - b) * (x ** 2).mean().item()
+        self.weight = b * self.weight + (1 - b)  # bias correction
+
+    def stats(self) -> tuple[float, float]:
+        if self.weight == 0:
+            return 0.0, 1.0
+        m = self.mean / self.weight
+        return m, max(self.sq / self.weight - m * m, self.eps) ** 0.5
+
+    def normalize(self, x: torch.Tensor) -> torch.Tensor:
+        m, s = self.stats()
+        return (x - m) / s
+
+    def denormalize(self, x: torch.Tensor) -> torch.Tensor:
+        m, s = self.stats()
+        return x * s + m
+
+
+def collect_rollout(env: FrozenBalance, actor, critic, cfg: Config, ob, h, vnorm: ValueNorm | None = None):
+    def V(x):
+        v = critic(x)
+        return vnorm.denormalize(v) if vnorm is not None else v
+
     N, A, T = env.num_envs, env.n_agents, cfg.rollout_len
     buf: dict[str, list] = {k: [] for k in (
         "obs", "team", "critic_in", "starts", "frozen", "team_frozen",
@@ -38,10 +69,10 @@ def collect_rollout(env: FrozenBalance, actor, critic, cfg: Config, ob, h):
             dist, _, h = actor.step(flat_obs, flat_team, h, starts)
             act = dist.sample()
             logp = dist.log_prob(act).sum(-1)
-            value = critic(ob.critic)
+            value = V(ob.critic)
         next_ob, reward, done, info = env.step(act.view(N, A, -1))
         with torch.no_grad():
-            bootstrap = critic(info["terminal_critic"]) * info["truncated"].float()
+            bootstrap = V(info["terminal_critic"]) * info["truncated"].float()
 
         buf["obs"].append(ob.obs)
         buf["team"].append(ob.team)
@@ -58,14 +89,14 @@ def collect_rollout(env: FrozenBalance, actor, critic, cfg: Config, ob, h):
         ob = next_ob
 
     with torch.no_grad():
-        last_value = critic(ob.critic)
+        last_value = V(ob.critic)
     data = {k: (torch.stack(v) if v[0] is not None else None) for k, v in buf.items()}
     data["h0"] = h0
     data["last_value"] = last_value
     return data, ob, h
 
 
-def ppo_update(actor, critic, optimizer, data, cfg: Config, n_agents: int) -> dict:
+def ppo_update(actor, critic, optimizer, data, cfg: Config, n_agents: int, vnorm: ValueNorm | None = None) -> dict:
     T, N = data["reward"].shape
     A = n_agents
     adv, ret = compute_gae(
@@ -73,6 +104,9 @@ def ppo_update(actor, critic, optimizer, data, cfg: Config, n_agents: int) -> di
         data["last_value"], cfg.gamma, cfg.gae_lambda,
     )
     adv = (adv - adv.mean()) / (adv.std() + 1e-8)
+    if vnorm is not None:
+        vnorm.update(ret)
+        ret = vnorm.normalize(ret)  # the critic learns the scaled targets
     params = list(actor.parameters()) + list(critic.parameters())
     bce = nn.BCEWithLogitsLoss()
     stats = {k: [] for k in ("policy_loss", "value_loss", "entropy", "aux_loss", "aux_acc", "approx_kl", "clip_frac")}
@@ -140,6 +174,7 @@ def train(cfg: Config) -> Path:
     env = FrozenBalance.from_config(cfg, num_envs=cfg.num_envs, seed=cfg.seed)
     actor, critic = build_models(cfg, env, device)
     optimizer = torch.optim.Adam(list(actor.parameters()) + list(critic.parameters()), lr=cfg.lr)
+    vnorm = ValueNorm() if cfg.value_norm else None
 
     frames_per_rollout = cfg.rollout_len * cfg.num_envs
     n_rollouts = max(1, cfg.total_frames // frames_per_rollout)
@@ -162,8 +197,8 @@ def train(cfg: Config) -> Path:
         for rollout in range(n_rollouts):
             p_max = p_max_at(rollout)
             env.set_freeze_distribution(min(cfg.train_p_min, p_max), p_max, cfg.train_k_choices)
-            data, ob, h = collect_rollout(env, actor, critic, cfg, ob, h)
-            stats = ppo_update(actor, critic, optimizer, data, cfg, env.n_agents)
+            data, ob, h = collect_rollout(env, actor, critic, cfg, ob, h, vnorm)
+            stats = ppo_update(actor, critic, optimizer, data, cfg, env.n_agents, vnorm)
             ep = env.pop_episode_stats()
 
             if rollout % cfg.log_every == 0 or rollout == n_rollouts - 1:

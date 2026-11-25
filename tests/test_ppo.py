@@ -32,3 +32,16 @@ def test_zero_weight_samples_get_no_gradient():
     clipped_policy_loss(new_logp, old_logp, adv, 0.2, weight).backward()
     assert torch.all(new_logp.grad[2:] == 0)
     assert torch.all(new_logp.grad[:2] != 0)
+
+
+def test_value_norm_round_trip_and_scale():
+    from freezemarl.train import ValueNorm
+
+    vn = ValueNorm()
+    x = torch.tensor([1.0, 2.0, 3.0])
+    assert torch.allclose(vn.normalize(x), x)  # does nothing before the first update
+    targets = torch.randn(1000) * 5 + 10
+    vn.update(targets)
+    z = vn.normalize(targets)
+    assert abs(z.mean().item()) < 1e-3 and abs(z.std().item() - 1) < 0.01
+    assert torch.allclose(vn.denormalize(z), targets, atol=1e-4)
