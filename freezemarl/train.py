@@ -20,6 +20,7 @@ LOG_FIELDS = [
     "rollout", "frames", "seconds", "train_p_max",
     "episodes", "return", "success", "fell", "ep_len", "frozen_frac",
     "policy_loss", "value_loss", "entropy", "aux_loss", "aux_acc", "approx_kl", "clip_frac",
+    "flag_loss", "flag_acc",
 ]
 
 
@@ -109,7 +110,8 @@ def ppo_update(actor, critic, optimizer, data, cfg: Config, n_agents: int, vnorm
         ret = vnorm.normalize(ret)  # the critic learns the scaled targets
     params = list(actor.parameters()) + list(critic.parameters())
     bce = nn.BCEWithLogitsLoss()
-    stats = {k: [] for k in ("policy_loss", "value_loss", "entropy", "aux_loss", "aux_acc", "approx_kl", "clip_frac")}
+    stats = {k: [] for k in ("policy_loss", "value_loss", "entropy", "aux_loss", "aux_acc", "approx_kl", "clip_frac",
+                             "flag_loss", "flag_acc")}
     mb_size = max(1, N // cfg.minibatches)
 
     for _ in range(cfg.ppo_epochs):
@@ -147,6 +149,14 @@ def ppo_update(actor, critic, optimizer, data, cfg: Config, n_agents: int, vnorm
                 loss = loss + cfg.aux_coef * aux_loss
                 stats["aux_loss"].append(aux_loss.item())
                 stats["aux_acc"].append(((aux_logits > 0).float() == labels).float().mean().item())
+
+            if cfg.pred_flag:
+                flag_logits = actor.last_flag_logits  # [T, n*A, A-1], set in actor.sequence
+                flag_labels = team[..., -1]
+                flag_loss = bce(flag_logits, flag_labels)
+                loss = loss + cfg.aux_coef * flag_loss
+                stats["flag_loss"].append(flag_loss.item())
+                stats["flag_acc"].append(((flag_logits > 0).float() == flag_labels).float().mean().item())
 
             optimizer.zero_grad()
             loss.backward()

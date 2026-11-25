@@ -18,6 +18,7 @@ PHASES = {
         "full_no_freeze_training"],
     5: ["critic_epochs10", "critic_vnorm", "critic_bonus", "critic_curriculum", "critic_hard", "critic_beam"],
     6: ["critic_sepclip", "critic_gamma995", "critic_upweight", "critic_beam005"],
+    7: ["full_accel", "full_predflag"],
 }
 
 

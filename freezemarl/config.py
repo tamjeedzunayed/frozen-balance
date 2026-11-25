@@ -34,6 +34,8 @@ class Config:
     teammate_obs: bool = False  # teammate list (change 3)
     teammate_flag: bool = False  # backup 1
     prev_action_obs: bool = False  # own previous action
+    teammate_accel: bool = False  # teammate accel in the list
+    pred_flag: bool = False  # predict the teammate flag instead of using the true one
 
     # model
     hidden: int = 128
@@ -123,6 +125,9 @@ PRESETS: dict[str, dict] = {
     "critic_gamma995": {**_CRITIC, "gamma": 0.995},  # longer horizon
     "critic_upweight": {**_CRITIC, "freeze_upweight": 2.0},  # learn more from steps with a teammate frozen
     "critic_beam005": {**_CRITIC, "beam_level_coef": 0.05},  # 0.25 was too cautious
+    # full_flag beat baseline_freeze at 12M but full didn't. try without the true flag
+    "full_accel": {**_FULL, "teammate_accel": True},
+    "full_predflag": {**_FULL, "teammate_accel": True, "teammate_flag": True, "pred_flag": True},
 }
 
 

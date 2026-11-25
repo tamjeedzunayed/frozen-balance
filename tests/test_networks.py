@@ -28,3 +28,23 @@ def test_recurrent_sequence_matches_step_by_step():
         dist, aux, h = actor.step(obs[t], team[t], h, starts[t])
         assert torch.allclose(dist.mean, mean_seq[t], atol=1e-5)
         assert torch.allclose(aux, aux_seq[t], atol=1e-5)
+
+
+def test_pred_flag_never_sees_the_true_flag():
+    from freezemarl.networks import Actor
+
+    torch.manual_seed(0)
+    actor = Actor(obs_dim=6, act_dim=2, hidden=16, teammate_dim=7, recurrent=True, aux_head=True, pred_flag=True)
+    obs = torch.randn(5, 4, 6)
+    team = torch.randn(5, 4, 2, 7)
+    team_other_flag = team.clone()
+    team[..., -1] = 0.0
+    team_other_flag[..., -1] = 1.0  # only the true flag differs
+    h0 = actor.initial_state(4, "cpu")
+    starts = torch.zeros(5, 4)
+    mean_a, _ = actor.sequence(obs, team, h0, starts)
+    logits_a = actor.last_flag_logits.clone()
+    mean_b, _ = actor.sequence(obs, team_other_flag, h0, starts)
+    assert torch.equal(mean_a, mean_b)
+    assert torch.equal(logits_a, actor.last_flag_logits)
+    assert logits_a.shape == (5, 4, 2)  # one logit per teammate

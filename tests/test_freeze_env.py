@@ -112,3 +112,20 @@ def test_success_bonus_only_changes_the_training_reward():
     assert rewards[1][0] - rewards[0][0] == pytest.approx(20.0)
     assert rewards[1][1] == pytest.approx(float(rewards[0][1]))
     assert torch.allclose(returns[0], returns[1])  # logged task return is unchanged
+
+
+def test_teammate_accel_shows_a_frozen_robot_only_falling():
+    env = make_env(num_envs=2, n_agents=3, teammate_obs=True, teammate_accel=True, teammate_flag=True)
+    ob = env.reset()
+    assert ob.team.shape == (2, 3, 2, 7)  # rel pos, rel vel, accel, flag (last)
+    assert torch.all(ob.team[..., 4:6] == 0)  # no acceleration on the first step
+    push = torch.ones(2, 3, 2)
+    env.step(push)
+    env.remaining[:, 0] = 5  # robot 0 frozen for the next step
+    env.freeze_k[:, 0] = 5
+    ob, _, _, _ = env.step(push)
+    accel_of_0 = ob.team[:, 1, 0, 4:6]  # robot 1's view of robot 0 (its first teammate)
+    accel_of_2 = ob.team[:, 1, 1, 4:6]
+    gravity = torch.tensor([0.0, -0.05])
+    # frozen robot's accel should be close to just gravity
+    assert (accel_of_0 - gravity).norm(dim=-1).max() < (accel_of_2 - gravity).norm(dim=-1).min()

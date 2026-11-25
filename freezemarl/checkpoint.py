@@ -23,6 +23,7 @@ def build_models(cfg: Config, env, device) -> tuple[Actor, CentralCritic]:
         recurrent=cfg.recurrent,
         aux_head=cfg.aux_freeze_head,
         init_log_std=cfg.init_log_std,
+        pred_flag=getattr(cfg, "pred_flag", False),
     ).to(device)
     critic = CentralCritic(env.critic_dim, cfg.hidden).to(device)
     return actor, critic

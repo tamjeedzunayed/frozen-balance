@@ -39,11 +39,16 @@ class Actor(nn.Module):
         recurrent: bool = False,
         aux_head: bool = False,
         init_log_std: float = -0.5,
+        pred_flag: bool = False,
     ):
         super().__init__()
         self.hidden = hidden
         self.recurrent = recurrent
         self.team_enc = TeammateEncoder(teammate_dim, hidden) if teammate_dim else None
+        # pred_flag: cut off the true flag, predict it, use the (detached) prediction
+        self.pred_flag = pred_flag
+        self.flag_head = nn.Sequential(mlp(teammate_dim - 1, hidden, layers=2), nn.Linear(hidden, 1)) if pred_flag else None
+        self.last_flag_logits: torch.Tensor | None = None
         body_in = obs_dim + (hidden if teammate_dim else 0)
         self.body = mlp(body_in, hidden, layers=2)
         self.gru = nn.GRUCell(hidden, hidden) if recurrent else None
@@ -59,6 +64,11 @@ class Actor(nn.Module):
     def _features(self, obs: torch.Tensor, teammates: torch.Tensor | None) -> torch.Tensor:
         x = obs
         if self.team_enc is not None:
+            if self.flag_head is not None:
+                feats = teammates[..., :-1]  # drop the true flag
+                logits = self.flag_head(feats).squeeze(-1)
+                self.last_flag_logits = logits
+                teammates = torch.cat([feats, logits.detach().sigmoid().unsqueeze(-1)], dim=-1)
             x = torch.cat([x, self.team_enc(teammates)], dim=-1)
         return self.body(x)
 

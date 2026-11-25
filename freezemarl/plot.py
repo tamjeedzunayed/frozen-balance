@@ -30,6 +30,8 @@ LABELS = {
     "critic_gamma995": "critic + gamma 0.995",
     "critic_upweight": "critic + upweight freeze steps",
     "critic_beam005": "critic + small beam-level penalty",
+    "full_accel": "Full + teammate acceleration",
+    "full_predflag": "Full + predicted teammate flag",
 }
 
 

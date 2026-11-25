@@ -36,6 +36,7 @@ class FrozenBalance:
         teammate_obs: bool = False,
         teammate_flag: bool = False,
         prev_action_obs: bool = False,
+        teammate_accel: bool = False,
         critic_freeze_info: bool = False,
         beam_level_coef: float = 0.0,
         success_bonus: float = 0.0,
@@ -49,6 +50,7 @@ class FrozenBalance:
         self.teammate_obs = teammate_obs
         self.teammate_flag = teammate_flag
         self.prev_action_obs = prev_action_obs
+        self.teammate_accel = teammate_accel
         self.critic_freeze_info = critic_freeze_info
         self.beam_level_coef = beam_level_coef
         self.success_bonus = success_bonus
@@ -73,7 +75,9 @@ class FrozenBalance:
         N, A = num_envs, n_agents
         self.obs_dim = self.base_obs_dim + (ACT_DIM if prev_action_obs else 0)
         self.act_dim = ACT_DIM
-        self.team_dim = (4 + (1 if teammate_flag else 0)) if teammate_obs else 0
+        # teammate: rel pos (2), rel vel (2), [accel (2)], [flag (1), last]
+        self.team_dim = (4 + (2 if teammate_accel else 0) + (1 if teammate_flag else 0)) if teammate_obs else 0
+        self.dt = float(self.env.world.dt)
         self.critic_dim = A * self.base_obs_dim + (2 * A if critic_freeze_info else 0)
 
         # remaining[e, i] > 0 -> robot i in env e is frozen for that many more steps
@@ -82,6 +86,7 @@ class FrozenBalance:
         self.ep_p = torch.zeros(N, device=self.device)  # this episode's freeze probability
         self.ep_k = torch.ones(N, dtype=torch.long, device=self.device)  # this episode's freeze length
         self.prev_action = torch.zeros(N, A, ACT_DIM, device=self.device)
+        self.prev_vel = torch.zeros(N, A, 2, device=self.device)  # for teammate_accel
         self.set_freeze_distribution(0.0, 0.0, (1,))
 
         # for logging
@@ -103,6 +108,7 @@ class FrozenBalance:
             teammate_obs=cfg.teammate_obs,
             teammate_flag=cfg.teammate_flag,
             prev_action_obs=cfg.prev_action_obs,
+            teammate_accel=getattr(cfg, "teammate_accel", False),
             critic_freeze_info=cfg.critic_freeze_info,
             beam_level_coef=cfg.beam_level_coef,
             success_bonus=getattr(cfg, "success_bonus", 0.0),
@@ -140,11 +146,13 @@ class FrozenBalance:
         self.freeze_k[envs, chosen[envs]] = self.ep_k[envs]
 
     # observations
-    def _teammates(self, frozen: torch.Tensor) -> torch.Tensor:
+    def _teammates(self, frozen: torch.Tensor, accel: torch.Tensor | None = None) -> torch.Tensor:
         # other robots' rel pos / vel (+ flag), [N, A, A-1, team_dim], no ids
         pos = torch.stack([a.state.pos for a in self.agents], dim=1)  # [N, A, 2]
         vel = torch.stack([a.state.vel for a in self.agents], dim=1)
         feats = [pos.unsqueeze(1) - pos.unsqueeze(2), vel.unsqueeze(1) - vel.unsqueeze(2)]  # [N, i, j, 2]
+        if accel is not None:
+            feats.append(accel.unsqueeze(1).expand(-1, self.n_agents, -1, -1))  # teammate j's own acceleration
         if self.teammate_flag:
             feats.append(frozen.float().unsqueeze(1).expand(-1, self.n_agents, -1).unsqueeze(-1))
         full = torch.cat(feats, dim=-1)  # [N, A(self), A(other), team_dim]
@@ -162,9 +170,14 @@ class FrozenBalance:
         frozen = self.remaining > 0
         obs = torch.cat([base, self.prev_action], dim=-1) if self.prev_action_obs else base
         others = frozen.sum(-1, keepdim=True) - frozen.long()
+        accel = None
+        if self.teammate_accel:
+            vel = torch.stack([a.state.vel for a in self.agents], dim=1)
+            accel = (vel - self.prev_vel) / self.dt  # 0 on an episode's first step
+            self.prev_vel = vel.clone()
         return Observation(
             obs=obs,
-            team=self._teammates(frozen) if self.teammate_obs else None,
+            team=self._teammates(frozen, accel) if self.teammate_obs else None,
             critic=self._critic_input(base, frozen),
             starts=self._starts.clone(),
             frozen=frozen,
@@ -199,6 +212,9 @@ class FrozenBalance:
         self.ep_frozen_steps[env_mask] = 0.0
         self._sample_episode_freeze(env_mask)
         self._starts = env_mask.float()
+        if self.teammate_accel:
+            vel = torch.stack([a.state.vel for a in self.agents], dim=1)
+            self.prev_vel[env_mask] = vel[env_mask]
 
     def step(self, action: torch.Tensor):
         # envs that finish get reset straight away, info has the finished episode
