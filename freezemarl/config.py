@@ -122,6 +122,7 @@ PRESETS: dict[str, dict] = {
     "critic_sepclip": {**_CRITIC, "separate_clip": True},  # value loss can't shrink the policy's update
     "critic_gamma995": {**_CRITIC, "gamma": 0.995},  # longer horizon
     "critic_upweight": {**_CRITIC, "freeze_upweight": 2.0},  # learn more from steps with a teammate frozen
+    "critic_beam005": {**_CRITIC, "beam_level_coef": 0.05},  # 0.25 was too cautious
 }
 
 

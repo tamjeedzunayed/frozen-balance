@@ -29,6 +29,7 @@ LABELS = {
     "critic_sepclip": "critic + separate gradient clipping",
     "critic_gamma995": "critic + gamma 0.995",
     "critic_upweight": "critic + upweight freeze steps",
+    "critic_beam005": "critic + small beam-level penalty",
 }
 
 
