@@ -212,8 +212,14 @@ def train(cfg: Config) -> Path:
         for rollout in range(n_rollouts):
             p_max = p_max_at(rollout)
             env.set_freeze_distribution(min(cfg.train_p_min, p_max), p_max, cfg.train_k_choices)
+            if cfg.lr_anneal:
+                for group in optimizer.param_groups:
+                    group["lr"] = cfg.lr * (1.0 - rollout / n_rollouts)
             data, ob, h = collect_rollout(env, actor, critic, cfg, ob, h, vnorm)
             stats = ppo_update(actor, critic, optimizer, data, cfg, env.n_agents, vnorm)
+            if cfg.obs_norm:  # after the update, so collection and update used the same statistics
+                actor.obs_norm.update(data["obs"])
+                critic.in_norm.update(data["critic_in"])
             ep = env.pop_episode_stats()
 
             if rollout % cfg.log_every == 0 or rollout == n_rollouts - 1:

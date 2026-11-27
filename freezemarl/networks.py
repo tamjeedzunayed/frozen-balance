@@ -16,6 +16,30 @@ def mlp(in_dim: int, hidden: int, layers: int = 2) -> nn.Sequential:
     return nn.Sequential(*mods)
 
 
+class RunningNorm(nn.Module):
+    # running mean/std, in buffers so it saves with the model
+    def __init__(self, dim: int, clip: float = 10.0, eps: float = 1e-8):
+        super().__init__()
+        self.register_buffer("mean", torch.zeros(dim))
+        self.register_buffer("var", torch.ones(dim))
+        self.register_buffer("count", torch.tensor(eps))
+        self.clip = clip
+        self.eps = eps
+
+    @torch.no_grad()
+    def update(self, x: torch.Tensor) -> None:
+        x = x.reshape(-1, x.shape[-1]).float()
+        b_mean, b_var, b_n = x.mean(0), x.var(0, unbiased=False), x.shape[0]
+        delta = b_mean - self.mean
+        total = self.count + b_n
+        self.mean += delta * b_n / total
+        self.var = (self.var * self.count + b_var * b_n + delta ** 2 * self.count * b_n / total) / total
+        self.count = total
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return ((x - self.mean) / torch.sqrt(self.var + self.eps)).clamp(-self.clip, self.clip)
+
+
 class TeammateEncoder(nn.Module):
     # deepsets: same net on each teammate, then mean
     def __init__(self, teammate_dim: int, hidden: int):
@@ -40,9 +64,11 @@ class Actor(nn.Module):
         aux_head: bool = False,
         init_log_std: float = -0.5,
         pred_flag: bool = False,
+        obs_norm: bool = False,
     ):
         super().__init__()
         self.hidden = hidden
+        self.obs_norm = RunningNorm(obs_dim) if obs_norm else None  # own observation only
         self.recurrent = recurrent
         self.team_enc = TeammateEncoder(teammate_dim, hidden) if teammate_dim else None
         # pred_flag: cut off the true flag, predict it, use the (detached) prediction
@@ -62,7 +88,7 @@ class Actor(nn.Module):
         return torch.zeros(batch, self.hidden, device=device)
 
     def _features(self, obs: torch.Tensor, teammates: torch.Tensor | None) -> torch.Tensor:
-        x = obs
+        x = self.obs_norm(obs) if self.obs_norm is not None else obs
         if self.team_enc is not None:
             if self.flag_head is not None:
                 feats = teammates[..., :-1]  # drop the true flag
@@ -104,9 +130,12 @@ class Actor(nn.Module):
 
 class CentralCritic(nn.Module):
     # input is every robot's obs (+ freeze status for change 1)
-    def __init__(self, in_dim: int, hidden: int):
+    def __init__(self, in_dim: int, hidden: int, obs_norm: bool = False):
         super().__init__()
+        self.in_norm = RunningNorm(in_dim) if obs_norm else None
         self.net = nn.Sequential(mlp(in_dim, hidden, layers=2), nn.Linear(hidden, 1))
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
+        if self.in_norm is not None:
+            x = self.in_norm(x)
         return self.net(x).squeeze(-1)

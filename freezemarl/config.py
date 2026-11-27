@@ -66,6 +66,8 @@ class Config:
     value_norm: bool = False  # value normalisation (mappo paper)
     separate_clip: bool = False  # separate grad clipping for actor / critic
     freeze_upweight: float = 0.0  # upweight policy loss when a teammate is frozen
+    lr_anneal: bool = False  # lr -> 0 linearly
+    obs_norm: bool = False  # running norm on actor obs and critic input
 
     # logging
     log_every: int = 1  # rollouts
@@ -144,6 +146,11 @@ PRESETS: dict[str, dict] = {
     "noteam_no_aux": {**_NOTEAM, "aux_freeze_head": False},
     "noteam_no_prevact": {**_NOTEAM, "prev_action_obs": False},
     "critic_prevact": {**_CRITIC, "prev_action_obs": True},
+    # still going up at 12M, generic ppo stuff:
+    "noteam_anneal": {**_NOTEAM, "lr_anneal": True},
+    "noteam_obsnorm": {**_NOTEAM, "obs_norm": True},
+    "noteam_mb16": {**_NOTEAM, "minibatches": 16},
+    "noteam_h256": {**_NOTEAM, "hidden": 256},
 }
 
 

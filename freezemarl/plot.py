@@ -49,6 +49,10 @@ LABELS = {
     "noteam_no_aux": "No GRU/teammates, no detection head",
     "noteam_no_prevact": "No GRU/teammates, no previous action",
     "critic_prevact": "critic + previous action",
+    "noteam_anneal": "Best + learning-rate decay",
+    "noteam_obsnorm": "Best + observation normalisation",
+    "noteam_mb16": "Best + 16 minibatches",
+    "noteam_h256": "Best + wider network (256)",
 }
 
 
@@ -75,6 +79,9 @@ GROUPS = {
     "10_noteam_ablations": ("No GRU and no teammate inputs, one part removed",
                             ["baseline_freeze", "critic", "nogru_no_teammates", "noteam_no_mask", "noteam_no_aux",
                              "noteam_no_prevact", "critic_prevact"]),
+    "11_best_ppo": ("Best preset (no GRU, no teammates) with other PPO settings",
+                    ["baseline_freeze", "critic", "nogru_no_teammates", "noteam_anneal", "noteam_obsnorm",
+                     "noteam_mb16", "noteam_h256"]),
     "7_critic_training": ("critic with other training settings",
                           ["baseline_freeze", "critic", "critic_epochs10", "critic_vnorm", "critic_sepclip",
                            "critic_gamma995"]),

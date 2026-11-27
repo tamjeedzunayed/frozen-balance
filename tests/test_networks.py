@@ -48,3 +48,18 @@ def test_pred_flag_never_sees_the_true_flag():
     assert torch.equal(mean_a, mean_b)
     assert torch.equal(logits_a, actor.last_flag_logits)
     assert logits_a.shape == (5, 4, 2)  # one logit per teammate
+
+
+def test_running_norm_matches_batch_statistics():
+    from freezemarl.networks import RunningNorm
+
+    torch.manual_seed(0)
+    data = torch.randn(3000, 4) * torch.tensor([1.0, 2.0, 0.5, 3.0]) + torch.tensor([3.0, -1.0, 0.0, 10.0])
+    norm = RunningNorm(4)
+    for chunk in data.split(700):  # uneven chunks, as rollouts would give
+        norm.update(chunk)
+    assert torch.allclose(norm.mean, data.mean(0), atol=1e-4)
+    assert torch.allclose(norm.var, data.var(0, unbiased=False), rtol=1e-3)
+    out = norm(data)
+    assert torch.allclose(out.mean(0), torch.zeros(4), atol=1e-3)
+    assert torch.allclose(out.std(0, unbiased=False), torch.ones(4), atol=1e-3)
