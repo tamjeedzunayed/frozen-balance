@@ -56,6 +56,9 @@ LABELS = {
     "noteam_tanh": "Best + tanh-squashed actions",
     "noteam_lambda09": "Best + GAE lambda 0.9",
     "noteam_gamma095": "Best + gamma 0.95",
+    "noteam_aux025": "Best, detection loss weight 0.25",
+    "noteam_aux1": "Best, detection loss weight 1",
+    "noteam_aux2": "Best, detection loss weight 2",
 }
 
 
@@ -88,6 +91,9 @@ GROUPS = {
     "12_best_ppo2": ("Best preset with settings from BenchMARL's MAPPO",
                      ["baseline_freeze", "critic", "nogru_no_teammates", "noteam_tanh", "noteam_lambda09",
                       "noteam_gamma095"]),
+    "13_best_aux_weight": ("Best preset with other detection-loss weights (default 0.5)",
+                           ["baseline_freeze", "critic", "nogru_no_teammates", "noteam_aux025", "noteam_aux1",
+                            "noteam_aux2"]),
     "7_critic_training": ("critic with other training settings",
                           ["baseline_freeze", "critic", "critic_epochs10", "critic_vnorm", "critic_sepclip",
                            "critic_gamma995"]),

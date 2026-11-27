@@ -156,6 +156,10 @@ PRESETS: dict[str, dict] = {
     "noteam_tanh": {**_NOTEAM, "tanh_actions": True},
     "noteam_lambda09": {**_NOTEAM, "gae_lambda": 0.9},
     "noteam_gamma095": {**_NOTEAM, "gamma": 0.95},
+    # aux head only helps with prev action, try other weights
+    "noteam_aux025": {**_NOTEAM, "aux_coef": 0.25},
+    "noteam_aux1": {**_NOTEAM, "aux_coef": 1.0},
+    "noteam_aux2": {**_NOTEAM, "aux_coef": 2.0},
 }
 
 

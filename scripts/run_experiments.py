@@ -24,6 +24,7 @@ PHASES = {
     9: ["noteam_no_mask", "noteam_no_aux", "noteam_no_prevact", "critic_prevact"],
     10: ["noteam_anneal", "noteam_obsnorm", "noteam_mb16", "noteam_h256", "noteam_tanh", "noteam_lambda09",
          "noteam_gamma095"],
+    11: ["noteam_aux025", "noteam_aux1", "noteam_aux2"],
 }
 
 
