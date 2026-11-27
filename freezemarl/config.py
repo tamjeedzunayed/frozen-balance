@@ -181,6 +181,10 @@ PRESETS: dict[str, dict] = {
     "noteam_aux025_bonus50": {**_NOTEAM, "aux_coef": 0.25, "success_bonus": 50.0},
     # elapsed time as input (most fails are timeouts)
     "noteam_time": {**_NOTEAM, "time_obs": True},
+    # bonus size, and bonus on plain mappo
+    "noteam_bonus35": {**_NOTEAM, "success_bonus": 35.0},
+    "noteam_bonus70": {**_NOTEAM, "success_bonus": 70.0},
+    "baseline_freeze_bonus50": dict(**_FREEZE_TRAINING, success_bonus=50.0),
 }
 
 

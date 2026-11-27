@@ -30,6 +30,7 @@ PHASES = {
     14: ["noteam_ent001", "noteam_ent01"],
     15: ["noteam_aux025_bonus50"],
     16: ["noteam_time"],
+    17: ["noteam_bonus35", "noteam_bonus70", "baseline_freeze_bonus50"],
 }
 
 

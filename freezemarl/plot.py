@@ -72,6 +72,9 @@ LABELS = {
     "noteam_ent01": "Best + entropy bonus 0.01",
     "noteam_aux025_bonus50": "Best, detection weight 0.25 + success bonus 50",
     "noteam_time": "Best + time input",
+    "noteam_bonus35": "Best + success bonus 35",
+    "noteam_bonus70": "Best + success bonus 70",
+    "baseline_freeze_bonus50": "MAPPO, retrained with freezes + success bonus 50",
 }
 
 
@@ -111,8 +114,8 @@ GROUPS = {
                           ["baseline_freeze", "critic", "nogru_no_teammates", "noteam_lr6e4", "noteam_lr1e3",
                            "noteam_lambda098", "noteam_ownaccel", "noteam_prevobs"]),
     "15_best_bonus": ("Best preset with a training bonus for reaching the goal",
-                      ["baseline_freeze", "critic", "nogru_no_teammates", "noteam_bonus20", "noteam_bonus50",
-                       "noteam_bonus100"]),
+                      ["baseline_freeze", "critic", "nogru_no_teammates", "noteam_bonus20", "noteam_bonus35",
+                       "noteam_bonus50", "noteam_bonus70", "noteam_bonus100", "baseline_freeze_bonus50"]),
     "16_best_entropy": ("Best preset with an entropy bonus (default 0)",
                         ["baseline_freeze", "critic", "nogru_no_teammates", "noteam_ent001", "noteam_ent01"]),
     "17_best_latest": ("Best preset: success bonus, detection weight 0.25, both, time input",
