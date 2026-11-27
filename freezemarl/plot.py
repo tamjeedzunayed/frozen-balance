@@ -64,6 +64,9 @@ LABELS = {
     "noteam_lambda098": "Best + GAE lambda 0.98",
     "noteam_ownaccel": "Best + own acceleration",
     "noteam_prevobs": "Best + previous observation",
+    "noteam_bonus20": "Best + success bonus 20",
+    "noteam_bonus50": "Best + success bonus 50",
+    "noteam_bonus100": "Best + success bonus 100",
 }
 
 
@@ -102,6 +105,9 @@ GROUPS = {
     "14_best_lr_inputs": ("Best preset with a larger learning rate, lambda 0.98, or more own inputs",
                           ["baseline_freeze", "critic", "nogru_no_teammates", "noteam_lr6e4", "noteam_lr1e3",
                            "noteam_lambda098", "noteam_ownaccel", "noteam_prevobs"]),
+    "15_best_bonus": ("Best preset with a training bonus for reaching the goal",
+                      ["baseline_freeze", "critic", "nogru_no_teammates", "noteam_bonus20", "noteam_bonus50",
+                       "noteam_bonus100"]),
     "7_critic_training": ("critic with other training settings",
                           ["baseline_freeze", "critic", "critic_epochs10", "critic_vnorm", "critic_sepclip",
                            "critic_gamma995"]),

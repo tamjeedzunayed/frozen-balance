@@ -168,6 +168,10 @@ PRESETS: dict[str, dict] = {
     "noteam_lambda098": {**_NOTEAM, "gae_lambda": 0.98},
     "noteam_ownaccel": {**_NOTEAM, "own_accel": True},
     "noteam_prevobs": {**_NOTEAM, "prev_obs": True},
+    # most fails time out right next to the goal, reward barely pays for the last bit
+    "noteam_bonus20": {**_NOTEAM, "success_bonus": 20.0},
+    "noteam_bonus50": {**_NOTEAM, "success_bonus": 50.0},
+    "noteam_bonus100": {**_NOTEAM, "success_bonus": 100.0},
 }
 
 
