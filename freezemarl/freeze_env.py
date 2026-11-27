@@ -39,6 +39,7 @@ class FrozenBalance:
         teammate_accel: bool = False,
         own_accel: bool = False,
         prev_obs: bool = False,
+        time_obs: bool = False,
         critic_freeze_info: bool = False,
         beam_level_coef: float = 0.0,
         success_bonus: float = 0.0,
@@ -55,6 +56,7 @@ class FrozenBalance:
         self.teammate_accel = teammate_accel
         self.own_accel = own_accel
         self.prev_obs = prev_obs
+        self.time_obs = time_obs
         self.critic_freeze_info = critic_freeze_info
         self.beam_level_coef = beam_level_coef
         self.success_bonus = success_bonus
@@ -78,12 +80,12 @@ class FrozenBalance:
 
         N, A = num_envs, n_agents
         self.obs_dim = (self.base_obs_dim + (ACT_DIM if prev_action_obs else 0) + (2 if own_accel else 0)
-                        + (self.base_obs_dim if prev_obs else 0))
+                        + (self.base_obs_dim if prev_obs else 0) + (1 if time_obs else 0))
         self.act_dim = ACT_DIM
         # teammate: rel pos (2), rel vel (2), [accel (2)], [flag (1), last]
         self.team_dim = (4 + (2 if teammate_accel else 0) + (1 if teammate_flag else 0)) if teammate_obs else 0
         self.dt = float(self.env.world.dt)
-        self.critic_dim = A * self.base_obs_dim + (2 * A if critic_freeze_info else 0)
+        self.critic_dim = A * self.base_obs_dim + (2 * A if critic_freeze_info else 0) + (1 if time_obs else 0)
 
         # remaining[e, i] > 0 -> robot i in env e is frozen for that many more steps
         self.remaining = torch.zeros(N, A, dtype=torch.long, device=self.device)
@@ -117,6 +119,7 @@ class FrozenBalance:
             teammate_accel=getattr(cfg, "teammate_accel", False),
             own_accel=getattr(cfg, "own_accel", False),
             prev_obs=getattr(cfg, "prev_obs", False),
+            time_obs=getattr(cfg, "time_obs", False),
             critic_freeze_info=cfg.critic_freeze_info,
             beam_level_coef=cfg.beam_level_coef,
             success_bonus=getattr(cfg, "success_bonus", 0.0),
@@ -171,7 +174,12 @@ class FrozenBalance:
         parts = [base_obs.reshape(self.num_envs, -1)]
         if self.critic_freeze_info:
             parts += [frozen.float(), self.remaining.float() / self.freeze_k.float().clamp(min=1)]
+        if self.time_obs:
+            parts.append(self._time_fraction().unsqueeze(-1))
         return torch.cat(parts, dim=-1)
+
+    def _time_fraction(self) -> torch.Tensor:
+        return self.ep_len / self.max_steps
 
     def _observe(self) -> Observation:
         base = torch.stack(self._base_obs, dim=1)  # [N, A, base_obs_dim]
@@ -190,6 +198,8 @@ class FrozenBalance:
         if self.prev_obs:
             parts.append(self.prev_base)  # same as base on an episode's first step
             self.prev_base = base.clone()
+        if self.time_obs:
+            parts.append(self._time_fraction().view(-1, 1, 1).expand(-1, self.n_agents, 1))
         obs = torch.cat(parts, dim=-1) if len(parts) > 1 else base
         return Observation(
             obs=obs,

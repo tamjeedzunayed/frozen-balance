@@ -37,6 +37,7 @@ class Config:
     teammate_accel: bool = False  # teammate accel in the list
     own_accel: bool = False  # own accel as input
     prev_obs: bool = False  # prev obs as input
+    time_obs: bool = False  # elapsed fraction as input
     pred_flag: bool = False  # predict the teammate flag instead of using the true one
 
     # model
@@ -178,6 +179,8 @@ PRESETS: dict[str, dict] = {
     "noteam_ent01": {**_NOTEAM, "entropy_coef": 0.01},
     # bonus 50 + aux 0.25
     "noteam_aux025_bonus50": {**_NOTEAM, "aux_coef": 0.25, "success_bonus": 50.0},
+    # elapsed time as input (most fails are timeouts)
+    "noteam_time": {**_NOTEAM, "time_obs": True},
 }
 
 

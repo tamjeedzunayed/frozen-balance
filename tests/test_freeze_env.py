@@ -145,3 +145,14 @@ def test_own_accel_and_previous_observation_inputs():
     vel_now = torch.stack([a.state.vel for a in env.agents], dim=1)
     assert torch.allclose(ob.obs[..., B + 2:B + 4], (vel_now - vel_before) / env.dt)
     assert torch.equal(ob.obs[..., B + 4:], base_before)
+
+
+def test_time_input_counts_up_and_resets():
+    env = make_env(num_envs=2, n_agents=3, max_steps=10, time_obs=True)
+    assert env.obs_dim == env.base_obs_dim + 1 and env.critic_dim == 3 * env.base_obs_dim + 1
+    ob = env.reset()
+    assert torch.all(ob.obs[..., -1] == 0) and torch.all(ob.critic[:, -1] == 0)
+    for t in range(3):
+        ob, _, done, info = env.step(torch.zeros(2, 3, 2))
+    assert torch.allclose(ob.obs[..., -1], torch.full((2, 3), 0.3))
+    assert torch.allclose(info["terminal_critic"][:, -1], torch.full((2,), 0.3))
