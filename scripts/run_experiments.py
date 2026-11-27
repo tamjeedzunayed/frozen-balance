@@ -28,6 +28,7 @@ PHASES = {
     12: ["noteam_lr6e4", "noteam_lr1e3", "noteam_lambda098", "noteam_ownaccel", "noteam_prevobs"],
     13: ["noteam_bonus20", "noteam_bonus50", "noteam_bonus100"],
     14: ["noteam_ent001", "noteam_ent01"],
+    15: ["noteam_aux025_bonus50"],
 }
 
 

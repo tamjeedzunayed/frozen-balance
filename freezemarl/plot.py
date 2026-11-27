@@ -70,6 +70,7 @@ LABELS = {
     "noteam_bonus100": "Best + success bonus 100",
     "noteam_ent001": "Best + entropy bonus 0.001",
     "noteam_ent01": "Best + entropy bonus 0.01",
+    "noteam_aux025_bonus50": "Best, detection weight 0.25 + success bonus 50",
 }
 
 
@@ -113,6 +114,9 @@ GROUPS = {
                        "noteam_bonus100"]),
     "16_best_entropy": ("Best preset with an entropy bonus (default 0)",
                         ["baseline_freeze", "critic", "nogru_no_teammates", "noteam_ent001", "noteam_ent01"]),
+    "17_best_combined": ("Best preset with the best two changes, alone and together",
+                         ["baseline_freeze", "critic", "nogru_no_teammates", "noteam_aux025", "noteam_bonus50",
+                          "noteam_aux025_bonus50"]),
     "7_critic_training": ("critic with other training settings",
                           ["baseline_freeze", "critic", "critic_epochs10", "critic_vnorm", "critic_sepclip",
                            "critic_gamma995"]),
