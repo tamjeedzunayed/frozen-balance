@@ -21,6 +21,7 @@ PHASES = {
     7: ["full_accel", "full_predflag"],
     8: ["nogru_no_critic", "nogru_no_mask", "nogru_no_aux", "nogru_no_teammates", "nogru_no_prevact",
         "nogru_no_freeze_training", "nogru_flag"],
+    9: ["noteam_no_mask", "noteam_no_aux", "noteam_no_prevact", "critic_prevact"],
 }
 
 

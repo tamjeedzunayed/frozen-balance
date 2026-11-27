@@ -97,6 +97,7 @@ _FULL = dict(
 )
 
 _NOGRU = {**_FULL, "recurrent": False}
+_NOTEAM = {**_NOGRU, "teammate_obs": False}  # = nogru_no_teammates
 
 PRESETS: dict[str, dict] = {
     # baselines
@@ -138,6 +139,11 @@ PRESETS: dict[str, dict] = {
     "nogru_no_prevact": {**_NOGRU, "prev_action_obs": False},
     "nogru_no_freeze_training": {**_NOGRU, "train_p_min": 0.0, "train_p_max": 0.0},
     "nogru_flag": {**_NOGRU, "teammate_flag": True},
+    # nogru_no_teammates was best at 12M, which part matters?
+    "noteam_no_mask": {**_NOTEAM, "mask_frozen_loss": False},
+    "noteam_no_aux": {**_NOTEAM, "aux_freeze_head": False},
+    "noteam_no_prevact": {**_NOTEAM, "prev_action_obs": False},
+    "critic_prevact": {**_CRITIC, "prev_action_obs": True},
 }
 
 

@@ -45,6 +45,10 @@ LABELS = {
     "nogru_no_prevact": "No GRU, no previous action",
     "nogru_no_freeze_training": "No GRU, no freeze training",
     "nogru_flag": "No GRU + true teammate flag",
+    "noteam_no_mask": "No GRU/teammates, no masked loss",
+    "noteam_no_aux": "No GRU/teammates, no detection head",
+    "noteam_no_prevact": "No GRU/teammates, no previous action",
+    "critic_prevact": "critic + previous action",
 }
 
 
@@ -68,6 +72,9 @@ GROUPS = {
                            "nogru_no_teammates"]),
     "6_nogru_more": ("Full method without the GRU, more variants",
                      ["baseline_freeze", "full_no_gru", "nogru_no_prevact", "nogru_no_freeze_training", "nogru_flag"]),
+    "10_noteam_ablations": ("No GRU and no teammate inputs, one part removed",
+                            ["baseline_freeze", "critic", "nogru_no_teammates", "noteam_no_mask", "noteam_no_aux",
+                             "noteam_no_prevact", "critic_prevact"]),
     "7_critic_training": ("critic with other training settings",
                           ["baseline_freeze", "critic", "critic_epochs10", "critic_vnorm", "critic_sepclip",
                            "critic_gamma995"]),
