@@ -1,0 +1,182 @@
+# Outputs of the analysis scripts (p=0 unless noted). Trajectories: scripts/record_episodes.py, eval seed 1000, deterministic policy.
+
+## audit.py (frames, config differences, p=0 eval per seed)
+
+== baseline (10 seeds)
+   config vs baseline: {}
+   frames in model.pt: [11993600]  total_frames: [12000000]  eval episodes: [200]
+   p=0 success per seed: s0:0.23 s1:0.47 s2:0.56 s3:0.55 s4:0.46 s5:0.67 s6:0.10 s7:0.52 s8:0.44 s9:0.54
+   p=0 success mean 0.451 sd 0.169 min 0.10 max 0.67; fell 0.031; progress 0.848; time_to_goal 307
+
+== baseline_freeze (10 seeds)
+   config vs baseline: {'train_p_max': 0.2, 'success_bonus': 0.0, 'value_norm': False, 'separate_clip': False, 'freeze_upweight': 0.0}
+   frames in model.pt: [11993600]  total_frames: [12000000]  eval episodes: [200]
+   p=0 success per seed: s0:0.28 s1:0.41 s2:0.26 s3:0.32 s4:0.36 s5:0.25 s6:0.33 s7:0.38 s8:0.44 s9:0.35
+   p=0 success mean 0.338 sd 0.063 min 0.25 max 0.44; fell 0.004; progress 0.875; time_to_goal 313
+
+== critic (10 seeds)
+   config vs baseline: {'train_p_max': 0.2, 'critic_freeze_info': True, 'success_bonus': 0.0, 'value_norm': False, 'separate_clip': False, 'freeze_upweight': 0.0}
+   frames in model.pt: [11993600]  total_frames: [12000000]  eval episodes: [200]
+   p=0 success per seed: s0:0.29 s1:0.40 s2:0.40 s3:0.38 s4:0.45 s5:0.36 s6:0.43 s7:0.35 s8:0.30 s9:0.21
+   p=0 success mean 0.356 sd 0.071 min 0.21 max 0.45; fell 0.005; progress 0.879; time_to_goal 303
+
+== nogru_no_teammates (15 seeds)
+   config vs baseline: {'train_p_max': 0.2, 'prev_action_obs': True, 'teammate_accel': False, 'pred_flag': False, 'critic_freeze_info': True, 'mask_frozen_loss': True, 'aux_freeze_head': True, 'success_bonus': 0.0, 'value_norm': False, 'separate_clip': False, 'freeze_upweight': 0.0}
+   frames in model.pt: [11993600]  total_frames: [12000000]  eval episodes: [200]
+   p=0 success per seed: s0:0.39 s1:0.77 s2:0.52 s3:0.58 s4:0.72 s5:0.47 s6:0.34 s7:0.53 s8:0.41 s9:0.33 s10:0.36 s11:0.47 s12:0.33 s13:0.42 s14:0.30
+   p=0 success mean 0.462 sd 0.142 min 0.30 max 0.77; fell 0.027; progress 0.873; time_to_goal 312
+
+== noteam_bonus50 (15 seeds)
+   config vs baseline: {'train_p_max': 0.2, 'prev_action_obs': True, 'teammate_accel': False, 'own_accel': False, 'prev_obs': False, 'pred_flag': False, 'critic_freeze_info': True, 'mask_frozen_loss': True, 'aux_freeze_head': True, 'success_bonus': 50.0, 'value_norm': False, 'separate_clip': False, 'freeze_upweight': 0.0, 'lr_anneal': False, 'obs_norm': False, 'tanh_actions': False}
+   frames in model.pt: [11993600]  total_frames: [12000000]  eval episodes: [200]
+   p=0 success per seed: s0:0.45 s1:0.62 s2:0.56 s3:0.63 s4:0.58 s5:0.33 s6:0.45 s7:0.71 s8:0.41 s9:0.60 s10:0.45 s11:0.67 s12:0.44 s13:0.60 s14:0.35
+   p=0 success mean 0.523 sd 0.119 min 0.33 max 0.71; fell 0.026; progress 0.884; time_to_goal 310
+
+== noteam_no_aux_bonus50 (5 seeds)
+   config vs baseline: {'train_p_max': 0.2, 'prev_action_obs': True, 'teammate_accel': False, 'own_accel': False, 'prev_obs': False, 'time_obs': False, 'pred_flag': False, 'critic_freeze_info': True, 'mask_frozen_loss': True, 'success_bonus': 50.0, 'value_norm': False, 'separate_clip': False, 'freeze_upweight': 0.0, 'lr_anneal': False, 'obs_norm': False, 'tanh_actions': False}
+   frames in model.pt: [11993600]  total_frames: [12000000]  eval episodes: [200]
+   p=0 success per seed: s0:0.64 s1:0.70 s2:0.69 s3:0.77 s4:0.67
+   p=0 success mean 0.694 sd 0.047 min 0.64 max 0.77; fell 0.016; progress 0.906; time_to_goal 306
+
+## features.py (identical layouts check)
+all 83 runs start from identical layouts (goal, package, beam, robots)
+wrote traj\features_p0.csv 16600
+
+## analyse.py
+== outcome per preset (mean over all seed x episode)
+preset                        n  succ  fell  tout | succ: step  onLineEnd speedEnd tiltEnd | tout: closest overshoot dxAtHeight finalDx finalDy passedH
+baseline                     10 0.451 0.031 0.518 |   309      1.00    0.046   0.156 |   0.188     0.098      0.201   0.160  -0.050    0.68
+baseline_freeze              10 0.338 0.004 0.658 |   320      1.00    0.045   0.144 |   0.205     0.422      0.217   0.146  -0.422    0.84
+critic                       10 0.356 0.005 0.638 |   307      1.00    0.046   0.188 |   0.197     0.325      0.211   0.157  -0.324    0.80
+critic_prevact                5 0.413 0.016 0.571 |   310      1.00    0.047   0.151 |   0.180     0.415      0.190   0.146  -0.415    0.81
+noteam_no_prevact             5 0.458 0.006 0.536 |   301      1.00    0.047   0.229 |   0.172     0.327      0.187   0.175  -0.327    0.78
+noteam_no_aux                 5 0.435 0.015 0.550 |   310      1.00    0.046   0.182 |   0.171     0.218      0.185   0.132  -0.205    0.71
+nogru_no_teammates           15 0.462 0.027 0.511 |   319      1.00    0.048   0.219 |   0.171     0.245      0.188   0.131  -0.209    0.75
+baseline_freeze_bonus50       3 0.268 0.023 0.708 |   322      0.99    0.050   0.241 |   0.282     0.339      0.305   0.294  -0.332    0.79
+noteam_bonus50               15 0.523 0.026 0.451 |   314      1.00    0.048   0.221 |   0.159     0.423      0.177   0.129  -0.422    0.80
+noteam_no_aux_bonus50         5 0.694 0.016 0.290 |   308      1.00    0.048   0.264 |   0.149     0.506      0.170   0.156  -0.506    0.74
+
+== behaviour (all episodes, mean)
+preset                          vy_mean    vx_toward frac_x_toward    tilt_mean       act_up    act_x_abs      act_sat line_vx_mean along_absmax on_line_frac
+baseline                         0.0405       0.0115       0.7569       0.2205       0.9380       0.6273       0.6266       0.0140       0.5213       0.9907
+baseline_freeze                  0.0439       0.0119       0.8141       0.2069       0.9911       0.5443       0.5615       0.0138       0.4948       1.0000
+critic                           0.0435       0.0122       0.7816       0.2272       0.9846       0.5569       0.5722       0.0151       0.4986       1.0000
+critic_prevact                   0.0438       0.0125       0.8039       0.2216       0.9905       0.8742       0.8511       0.0148       0.5034       0.9997
+noteam_no_prevact                0.0438       0.0125       0.7487       0.2540       0.9885       0.6045       0.5997       0.0172       0.5033       1.0000
+noteam_no_aux                    0.0425       0.0128       0.7979       0.2302       0.9659       0.8771       0.8436       0.0151       0.5049       0.9949
+nogru_no_teammates               0.0423       0.0124       0.8006       0.2422       0.9641       0.8750       0.8531       0.0157       0.5084       0.9963
+baseline_freeze_bonus50          0.0421       0.0088       0.7200       0.1972       0.9611       0.6679       0.6626       0.0119       0.5272       0.9990
+noteam_bonus50                   0.0436       0.0132       0.8143       0.2448       0.9866       0.8772       0.8660       0.0163       0.5066       0.9991
+noteam_no_aux_bonus50            0.0438       0.0141       0.8260       0.2560       0.9912       0.8278       0.8030       0.0172       0.5029       0.9991
+
+## layouts.py
+per-layout success (fraction of seeds), correlation between presets:
+                          baseline baseline_f     critic nogru_no_t noteam_bon noteam_no_
+baseline                      1.00       0.54       0.69       0.73       0.61       0.61
+baseline_freeze               0.54       1.00       0.80       0.75       0.63       0.44
+critic                        0.69       0.80       1.00       0.70       0.51       0.41
+nogru_no_teammates            0.73       0.75       0.70       1.00       0.82       0.67
+noteam_bonus50                0.61       0.63       0.51       0.82       1.00       0.73
+noteam_no_aux_bonus50         0.61       0.44       0.41       0.67       0.73       1.00
+
+layouts never solved by any seed of any of these presets: 2 ; solved by every seed of every preset: 0
+
+success by |dx0| = sideways distance package->goal at start (episodes per bin in brackets)
+           bin    n     baseline baseline_fre       critic nogru_no_tea noteam_bonus noteam_no_au
+  0.00-0.10      16        0.631        0.744        0.600        0.808        0.925        0.975
+  0.10-0.20      24        0.642        0.588        0.508        0.731        0.825        0.917
+  0.20-0.40      46        0.526        0.380        0.439        0.517        0.577        0.843
+  0.40-0.60      28        0.446        0.246        0.268        0.369        0.402        0.736
+  0.60-0.80      25        0.436        0.220        0.276        0.379        0.416        0.608
+  0.80-1.20      42        0.333        0.171        0.231        0.349        0.387        0.476
+  1.20-2.10      19        0.163        0.237        0.274        0.189        0.291        0.347
+
+success by dy0 = height to climb (episodes per bin in brackets)
+           bin    n     baseline baseline_fre       critic nogru_no_tea noteam_bonus noteam_no_au
+  0.85-1.10      33        0.342        0.182        0.236        0.301        0.347        0.455
+  1.10-1.35      59        0.471        0.281        0.358        0.429        0.502        0.715
+  1.35-1.60      49        0.543        0.459        0.496        0.570        0.622        0.808
+  1.60-1.95      59        0.415        0.381        0.307        0.494        0.560        0.712
+
+success by |dx0| / dy0 (episodes per bin in brackets)
+           bin    n     baseline baseline_fre       critic nogru_no_tea noteam_bonus noteam_no_au
+  0.00-0.05      14        0.636        0.793        0.650        0.852        0.919        0.986
+  0.05-0.10      13        0.623        0.554        0.354        0.651        0.877        0.877
+  0.10-0.20      30        0.510        0.460        0.420        0.642        0.709        0.880
+  0.20-0.30      29        0.562        0.421        0.510        0.494        0.549        0.841
+  0.30-0.50      41        0.500        0.271        0.329        0.390        0.379        0.663
+  0.50-0.80      44        0.382        0.195        0.280        0.436        0.508        0.668
+  0.80-2.50      29        0.148        0.124        0.152        0.108        0.182        0.214
+
+height needed vs episode: goal y range 0.89 1.89
+
+## funnel.py
+share of ALL episodes that got to h below the goal's height while within 0.10 sideways of it
+preset                   h=1.0   h=0.6   h=0.4   h=0.25  h=0.12  | success | of those in the window at h=0.12: succeeded  |  never got to h=0.12
+baseline                   0.133   0.232   0.296   0.351   0.415 |   0.451 |                                  0.893  |                0.094
+baseline_freeze            0.113   0.179   0.211   0.245   0.286 |   0.338 |                                  0.908  |                0.025
+critic                     0.128   0.193   0.240   0.261   0.307 |   0.356 |                                  0.876  |                0.046
+nogru_no_teammates         0.109   0.160   0.220   0.296   0.369 |   0.462 |                                  0.909  |                0.070
+baseline_freeze_bonus50    0.103   0.123   0.127   0.148   0.207 |   0.268 |                                  0.935  |                0.075
+noteam_bonus50             0.113   0.157   0.215   0.311   0.421 |   0.523 |                                  0.910  |                0.052
+noteam_no_aux_bonus50      0.105   0.167   0.245   0.385   0.555 |   0.694 |                                  0.935  |                0.044
+
+## heading.py
+median |heading of package velocity| for each |bearing to goal| bin (steps with package > 0.2 below the goal)
+preset                    0-5    5-10  10-15  15-20  20-25  25-30  30-35  35-40  40-50  50-60  | slope  |tilt| p50 p90 p99  | fell
+baseline                    2.0    6.3   11.0   14.6   19.7   22.1   25.2   26.4   29.9   30.0 |  0.71   10.2 27.9 58.9  | 0.031
+baseline_freeze             0.9    4.0    7.2    9.7   14.8   17.1   20.8   22.8   28.4   33.7 |  0.62    9.7 27.4 50.0  | 0.004
+critic                      1.4    4.7    8.1   10.9   15.7   18.4   22.2   23.9   29.7   35.3 |  0.64   11.1 28.9 49.6  | 0.005
+critic_prevact              1.5    5.0    7.6   11.5   17.4   20.5   22.9   28.7   31.6   34.7 |  0.73   10.1 28.2 56.4  | 0.016
+noteam_no_prevact           0.6    2.8    7.7   12.2   16.8   21.0   22.6   28.0   31.6   37.6 |  0.73   11.9 32.9 55.2  | 0.006
+noteam_no_aux               1.4    4.2    7.9   11.4   16.7   20.5   23.1   29.2   32.2   37.2 |  0.75   11.0 28.8 49.6  | 0.015
+nogru_no_teammates          0.9    3.0    5.2    9.3   14.1   17.1   20.6   25.5   30.3   36.3 |  0.72   11.3 30.8 63.3  | 0.027
+baseline_freeze_bonus50     0.0    1.1    2.0    3.5    5.8    7.1    8.8   10.0   13.4   18.4 |  0.36    5.1 32.4 72.2  | 0.023
+noteam_bonus50              1.0    2.5    4.6    9.1   14.5   17.3   21.1   25.6   31.4   40.2 |  0.75   11.7 31.8 58.9  | 0.026
+noteam_no_aux_bonus50       0.9    3.0    5.5   12.6   18.3   22.3   28.8   33.4   36.4   41.1 |  0.87   14.0 30.9 48.6  | 0.016
+
+## robots.py
+preset                    spread  |shift|  corr(shift,tilt)  |act_x|  act_x sign flips/100 steps  act_up up<0.9 frac robot gap>0.05
+baseline                   0.061    0.107             -0.20    0.622                         6.6   0.946       0.061          0.018
+baseline_freeze            0.054    0.094             -0.24    0.539                         2.4   0.991       0.018          0.000
+critic                     0.054    0.095             -0.24    0.551                         2.5   0.985       0.027          0.000
+critic_prevact             0.052    0.097             -0.27    0.873                         1.8   0.994       0.005          0.005
+noteam_no_prevact          0.053    0.095             -0.19    0.598                         1.1   0.990       0.018          0.000
+nogru_no_teammates         0.052    0.098             -0.21    0.874                         1.9   0.964       0.024          0.021
+noteam_bonus50             0.053    0.097             -0.23    0.877                         1.8   0.989       0.008          0.008
+noteam_no_aux_bonus50      0.053    0.096             -0.33    0.829                         1.2   0.992       0.006          0.003
+
+## cond.py (p=0.1, k=20 recordings)
+preset                 | steering slope: p=0 | p=0.1 calm | p=0.1 frozen | tilt p90 calm/frozen | lift by unfrozen robots calm/frozen | success  fell
+baseline               |                0.71 |       0.73 |         0.83 |      35.2 /  35.0  |                  0.950 / 0.945     |  0.133  0.122
+baseline_freeze        |                0.62 |       0.78 |         0.88 |      33.5 /  33.6  |                  0.977 / 0.977     |  0.165  0.025
+critic                 |                0.64 |       0.77 |         0.88 |      37.3 /  36.7  |                  0.968 / 0.969     |  0.186  0.038
+critic_prevact         |                0.73 |       0.82 |         0.91 |      31.2 /  31.6  |                  0.982 / 0.979     |  0.163  0.046
+noteam_no_prevact      |                0.73 |       0.78 |         0.89 |      38.6 /  38.2  |                  0.974 / 0.973     |  0.183  0.022
+nogru_no_teammates     |                0.72 |       0.88 |         1.00 |      32.4 /  32.1  |                  0.983 / 0.983     |  0.262  0.034
+noteam_bonus50         |                0.75 |       0.91 |         1.02 |      33.5 /  32.7  |                  0.979 / 0.981     |  0.292  0.038
+
+## checks.py (eval grid, sampled vs mean actions, training logs)
+deterministic eval grid (eval.csv), success mean over seeds, k=10 row; falls at p=0
+preset                   p=0     p=0.01  p=0.02  p=0.05  p=0.1   p=0.2  
+baseline                   0.451   0.409   0.360   0.286   0.199   0.139
+baseline_freeze            0.338   0.297   0.282   0.234   0.207   0.170
+critic                     0.356   0.322   0.315   0.268   0.224   0.180
+nogru_no_teammates         0.462   0.456   0.444   0.387   0.321   0.260
+noteam_bonus50             0.523   0.536   0.525   0.445   0.361   0.286
+noteam_no_aux_bonus50      0.694   0.572   0.518   0.431   0.376   0.292
+
+sampled actions (eval_stoch_p0.csv) vs mean action, p=0 and p=0.05,k=10
+baseline                 p=0: sampled 0.463 (fell 0.038) vs mean 0.451 | p=0.05: sampled 0.273 vs mean 0.286
+baseline_freeze          p=0: sampled 0.346 (fell 0.005) vs mean 0.338 | p=0.05: sampled 0.243 vs mean 0.234
+nogru_no_teammates       p=0: sampled 0.501 (fell 0.026) vs mean 0.462 | p=0.05: sampled 0.385 vs mean 0.387
+noteam_bonus50           p=0: sampled 0.607 (fell 0.027) vs mean 0.523 | p=0.05: sampled 0.451 vs mean 0.445
+noteam_no_aux_bonus50    p=0: sampled 0.728 (fell 0.019) vs mean 0.694 | p=0.05: sampled 0.470 vs mean 0.431
+
+training log: success and fall rate over the last 20 rollouts (sampled actions, freezes as in training); action std
+baseline                 train success 0.452  fell 0.047  action std 0.180
+baseline_freeze          train success 0.243  fell 0.029  action std 0.164
+critic                   train success 0.226  fell 0.031  action std 0.167
+nogru_no_teammates       train success 0.357  fell 0.033  action std 0.175
+noteam_bonus50           train success 0.396  fell 0.039  action std 0.174
+noteam_no_aux_bonus50    train success 0.418  fell 0.038  action std 0.176
