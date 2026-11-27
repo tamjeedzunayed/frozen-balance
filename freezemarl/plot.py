@@ -62,7 +62,7 @@ LABELS = {
 REFERENCE = "baseline_freeze"
 # same colour for a method in every figure
 FIXED_COLORS = {"baseline": "tab:blue", "critic": "tab:orange", "full": "tab:green", "full_flag": "tab:red",
-                "full_no_gru": "tab:purple"}
+                "full_no_gru": "tab:purple", "nogru_no_teammates": "black"}
 
 # groups of related methods, one set of figures each
 GROUPS = {
@@ -148,8 +148,9 @@ def plot_metric(rows, methods, metric, x_key, xlabel, out_path: Path, title: str
     ks = sorted({k for by_k in data.values() for k in by_k})
     fig, axes = plt.subplots(1, len(ks), figsize=(5 * len(ks), 4.6), sharey=True, squeeze=False)
     order = [m for m in (methods or LABELS) if m in data] + [m for m in data if m not in (methods or LABELS)]
-    free = iter(["tab:brown", "tab:pink", "tab:olive", "tab:cyan", "tab:blue", "tab:orange", "tab:green", "tab:red"])
-    used = {FIXED_COLORS[m] for m in order if m in FIXED_COLORS}
+    # other methods get the leftover colours
+    free = iter(["tab:brown", "tab:pink", "tab:olive", "tab:cyan", "goldenrod", "navy", "lime", "teal", "magenta"])
+    used = set(FIXED_COLORS.values())
     color_of = {}
     for m in order:
         if m == reference:
@@ -211,7 +212,9 @@ def main() -> None:
 
     rows = load_rows(Path(args.runs))
     own = {r["run_name"] for r in rows}
-    rows += [r for d in args.context for r in load_rows(Path(d))]
+    # context runs only if --runs doesn't have them
+    have_runs = {(r["run_name"], r["seed"]) for r in rows}
+    rows += [r for d in args.context for r in load_rows(Path(d)) if (r["run_name"], r["seed"]) not in have_runs]
     if not rows:
         raise SystemExit(f"no eval.csv files under {args.runs}/ (run freezemarl.evaluate first)")
     out = Path(args.out)
