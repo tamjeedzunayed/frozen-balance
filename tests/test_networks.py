@@ -63,3 +63,16 @@ def test_running_norm_matches_batch_statistics():
     out = norm(data)
     assert torch.allclose(out.mean(0), torch.zeros(4), atol=1e-3)
     assert torch.allclose(out.std(0, unbiased=False), torch.ones(4), atol=1e-3)
+
+
+def test_tanh_normal_is_a_density_inside_the_range():
+    from freezemarl.networks import TanhNormal
+
+    for loc, std, scale in [(0.0, 0.6, 1.0), (1.5, 0.3, 1.0), (-0.7, 1.0, 2.0)]:
+        d = TanhNormal(torch.tensor([loc], dtype=torch.float64), torch.tensor([std], dtype=torch.float64), scale)
+        a = torch.linspace(-scale, scale, 200_001, dtype=torch.float64)[1:-1].unsqueeze(-1)
+        total = (d.log_prob(a).exp().squeeze(-1) * (a[1, 0] - a[0, 0])).sum().item()
+        assert abs(total - 1.0) < 1e-3, (loc, std, scale, total)
+        s = TanhNormal(torch.full((5000, 1), loc), torch.full((5000, 1), std), scale).sample()
+        assert s.abs().max().item() <= scale
+        assert torch.isfinite(d.log_prob(torch.tensor([[scale]]))).all()  # an action right at the edge is still fine

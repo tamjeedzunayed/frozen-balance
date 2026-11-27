@@ -25,6 +25,8 @@ def build_models(cfg: Config, env, device) -> tuple[Actor, CentralCritic]:
         init_log_std=cfg.init_log_std,
         pred_flag=getattr(cfg, "pred_flag", False),
         obs_norm=getattr(cfg, "obs_norm", False),
+        tanh_actions=getattr(cfg, "tanh_actions", False),
+        act_scale=env.u_range,
     ).to(device)
     critic = CentralCritic(env.critic_dim, cfg.hidden, obs_norm=getattr(cfg, "obs_norm", False)).to(device)
     return actor, critic

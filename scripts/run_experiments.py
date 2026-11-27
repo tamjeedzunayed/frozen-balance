@@ -22,7 +22,8 @@ PHASES = {
     8: ["nogru_no_critic", "nogru_no_mask", "nogru_no_aux", "nogru_no_teammates", "nogru_no_prevact",
         "nogru_no_freeze_training", "nogru_flag"],
     9: ["noteam_no_mask", "noteam_no_aux", "noteam_no_prevact", "critic_prevact"],
-    10: ["noteam_anneal", "noteam_obsnorm", "noteam_mb16", "noteam_h256"],
+    10: ["noteam_anneal", "noteam_obsnorm", "noteam_mb16", "noteam_h256", "noteam_tanh", "noteam_lambda09",
+         "noteam_gamma095"],
 }
 
 

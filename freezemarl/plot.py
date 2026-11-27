@@ -53,6 +53,9 @@ LABELS = {
     "noteam_obsnorm": "Best + observation normalisation",
     "noteam_mb16": "Best + 16 minibatches",
     "noteam_h256": "Best + wider network (256)",
+    "noteam_tanh": "Best + tanh-squashed actions",
+    "noteam_lambda09": "Best + GAE lambda 0.9",
+    "noteam_gamma095": "Best + gamma 0.95",
 }
 
 
@@ -82,6 +85,9 @@ GROUPS = {
     "11_best_ppo": ("Best preset (no GRU, no teammates) with other PPO settings",
                     ["baseline_freeze", "critic", "nogru_no_teammates", "noteam_anneal", "noteam_obsnorm",
                      "noteam_mb16", "noteam_h256"]),
+    "12_best_ppo2": ("Best preset with settings from BenchMARL's MAPPO",
+                     ["baseline_freeze", "critic", "nogru_no_teammates", "noteam_tanh", "noteam_lambda09",
+                      "noteam_gamma095"]),
     "7_critic_training": ("critic with other training settings",
                           ["baseline_freeze", "critic", "critic_epochs10", "critic_vnorm", "critic_sepclip",
                            "critic_gamma995"]),

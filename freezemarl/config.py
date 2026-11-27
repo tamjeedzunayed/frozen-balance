@@ -68,6 +68,7 @@ class Config:
     freeze_upweight: float = 0.0  # upweight policy loss when a teammate is frozen
     lr_anneal: bool = False  # lr -> 0 linearly
     obs_norm: bool = False  # running norm on actor obs and critic input
+    tanh_actions: bool = False  # tanh instead of env clipping
 
     # logging
     log_every: int = 1  # rollouts
@@ -151,6 +152,10 @@ PRESETS: dict[str, dict] = {
     "noteam_obsnorm": {**_NOTEAM, "obs_norm": True},
     "noteam_mb16": {**_NOTEAM, "minibatches": 16},
     "noteam_h256": {**_NOTEAM, "hidden": 256},
+    # benchmarl mappo settings for vmas (gamma 0.95 not 0.9, episodes are 400 steps)
+    "noteam_tanh": {**_NOTEAM, "tanh_actions": True},
+    "noteam_lambda09": {**_NOTEAM, "gae_lambda": 0.9},
+    "noteam_gamma095": {**_NOTEAM, "gamma": 0.95},
 }
 
 

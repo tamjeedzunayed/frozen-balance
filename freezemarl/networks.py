@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import math
+
 import torch
 from torch import nn
 from torch.distributions import Normal
@@ -14,6 +16,30 @@ def mlp(in_dim: int, hidden: int, layers: int = 2) -> nn.Sequential:
         mods += [nn.Linear(dim, hidden), nn.Tanh()]
         dim = hidden
     return nn.Sequential(*mods)
+
+
+class TanhNormal:
+    # gaussian squashed by tanh into [-scale, scale] like benchmarl
+    # entropy is the pre-tanh one
+    def __init__(self, loc: torch.Tensor, std: torch.Tensor, scale: float):
+        self.base = Normal(loc, std)
+        self.scale = scale
+
+    @property
+    def mean(self) -> torch.Tensor:
+        return torch.tanh(self.base.loc) * self.scale
+
+    def sample(self) -> torch.Tensor:
+        return torch.tanh(self.base.sample()) * self.scale
+
+    def log_prob(self, action: torch.Tensor) -> torch.Tensor:
+        y = (action / self.scale).clamp(-1 + 1e-6, 1 - 1e-6)
+        u = torch.atanh(y)
+        # change of variables: a = scale * tanh(u), da/du = scale * (1 - y^2)
+        return self.base.log_prob(u) - torch.log1p(-y * y) - math.log(self.scale)
+
+    def entropy(self) -> torch.Tensor:
+        return self.base.entropy()
 
 
 class RunningNorm(nn.Module):
@@ -65,8 +91,12 @@ class Actor(nn.Module):
         init_log_std: float = -0.5,
         pred_flag: bool = False,
         obs_norm: bool = False,
+        tanh_actions: bool = False,
+        act_scale: float = 1.0,
     ):
         super().__init__()
+        self.tanh_actions = tanh_actions
+        self.act_scale = act_scale
         self.hidden = hidden
         self.obs_norm = RunningNorm(obs_dim) if obs_norm else None  # own observation only
         self.recurrent = recurrent
@@ -109,8 +139,11 @@ class Actor(nn.Module):
         aux = self.aux(z) if self.aux is not None else None
         return self.dist(mean), aux, h
 
-    def dist(self, mean: torch.Tensor) -> Normal:
-        return Normal(mean, self.log_std.exp().expand_as(mean))
+    def dist(self, mean: torch.Tensor):
+        std = self.log_std.exp().expand_as(mean)
+        if self.tanh_actions:
+            return TanhNormal(mean, std, self.act_scale)
+        return Normal(mean, std)
 
     def sequence(self, obs, teammates, h0, starts):
         # whole rollout chunk at once, for training
