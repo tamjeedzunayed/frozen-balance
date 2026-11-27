@@ -172,6 +172,9 @@ PRESETS: dict[str, dict] = {
     "noteam_bonus20": {**_NOTEAM, "success_bonus": 20.0},
     "noteam_bonus50": {**_NOTEAM, "success_bonus": 50.0},
     "noteam_bonus100": {**_NOTEAM, "success_bonus": 100.0},
+    # entropy bonus, action std is ~0.07 by 24M
+    "noteam_ent001": {**_NOTEAM, "entropy_coef": 0.001},
+    "noteam_ent01": {**_NOTEAM, "entropy_coef": 0.01},
 }
 
 

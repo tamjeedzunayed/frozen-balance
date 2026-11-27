@@ -67,6 +67,8 @@ LABELS = {
     "noteam_bonus20": "Best + success bonus 20",
     "noteam_bonus50": "Best + success bonus 50",
     "noteam_bonus100": "Best + success bonus 100",
+    "noteam_ent001": "Best + entropy bonus 0.001",
+    "noteam_ent01": "Best + entropy bonus 0.01",
 }
 
 
@@ -108,6 +110,8 @@ GROUPS = {
     "15_best_bonus": ("Best preset with a training bonus for reaching the goal",
                       ["baseline_freeze", "critic", "nogru_no_teammates", "noteam_bonus20", "noteam_bonus50",
                        "noteam_bonus100"]),
+    "16_best_entropy": ("Best preset with an entropy bonus (default 0)",
+                        ["baseline_freeze", "critic", "nogru_no_teammates", "noteam_ent001", "noteam_ent01"]),
     "7_critic_training": ("critic with other training settings",
                           ["baseline_freeze", "critic", "critic_epochs10", "critic_vnorm", "critic_sepclip",
                            "critic_gamma995"]),
