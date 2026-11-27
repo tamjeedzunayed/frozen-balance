@@ -162,6 +162,7 @@ PRESETS: dict[str, dict] = {
     "noteam_aux025": {**_NOTEAM, "aux_coef": 0.25},
     "noteam_aux1": {**_NOTEAM, "aux_coef": 1.0},
     "noteam_aux2": {**_NOTEAM, "aux_coef": 2.0},
+    "noteam_aux01": {**_NOTEAM, "aux_coef": 0.1},  # added after phase 11
     # lr anneal hurt, try bigger lr. lambda 0.98. own accel / prev obs as inputs
     "noteam_lr6e4": {**_NOTEAM, "lr": 6e-4},
     "noteam_lr1e3": {**_NOTEAM, "lr": 1e-3},
