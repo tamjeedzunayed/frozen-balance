@@ -1,0 +1,325 @@
+# Outputs of the batch 08 analyses. Trajectory recordings (scripts/record_episodes.py, eval seed 1000, p=0, 12M models) aren't in git.
+
+## compare.py
+
+== training success, runs_12M, mean over seeds, 20-rollout windows ending at 1.5M, 3M, 4.5M, 6M, 9M, 12M
+  no prevact, no bonus   baseline_freeze            n=10   0.071   0.092   0.135   0.184   0.228   0.243
+  no prevact, no bonus   critic                     n=10   0.068   0.084   0.124   0.175   0.221   0.226
+  no prevact, no bonus   noteam_no_prevact          n= 5   0.069   0.082   0.108   0.163   0.230   0.274
+  no prevact, bonus 50   baseline_freeze_bonus50    n= 3   0.074   0.075   0.109   0.101   0.113   0.138
+  no prevact, bonus 50   critic_bonus50             n= 5   0.064   0.076   0.098   0.142   0.195   0.237
+  no prevact, bonus 50   noteam_no_prevact_bonus50  n= 5   0.070   0.077   0.088   0.093   0.134   0.236
+  prevact, no bonus      critic_prevact             n= 5   0.062   0.095   0.174   0.231   0.235   0.272
+  prevact, no bonus      nogru_no_teammates         n=15   0.069   0.120   0.202   0.267   0.290   0.357
+  prevact, no bonus      noteam_no_aux              n= 5   0.066   0.126   0.211   0.244   0.261   0.295
+  prevact, bonus 50      noteam_bonus50             n=15   0.067   0.092   0.159   0.258   0.364   0.396
+  prevact, bonus 50      noteam_no_aux_bonus50      n= 5   0.066   0.100   0.172   0.260   0.358   0.418
+
+== training fell, runs_12M, mean over seeds, 20-rollout windows ending at 1.5M, 3M, 4.5M, 6M, 9M, 12M
+  no prevact, no bonus   baseline_freeze            n=10   0.079   0.122   0.079   0.035   0.030   0.029
+  no prevact, no bonus   critic                     n=10   0.093   0.139   0.090   0.045   0.037   0.031
+  no prevact, no bonus   noteam_no_prevact          n= 5   0.066   0.103   0.083   0.049   0.013   0.017
+  no prevact, bonus 50   baseline_freeze_bonus50    n= 3   0.049   0.078   0.099   0.122   0.054   0.061
+  no prevact, bonus 50   critic_bonus50             n= 5   0.109   0.106   0.147   0.099   0.039   0.043
+  no prevact, bonus 50   noteam_no_prevact_bonus50  n= 5   0.091   0.094   0.121   0.111   0.053   0.029
+  prevact, no bonus      critic_prevact             n= 5   0.078   0.107   0.062   0.028   0.041   0.033
+  prevact, no bonus      nogru_no_teammates         n=15   0.082   0.085   0.043   0.042   0.037   0.033
+  prevact, no bonus      noteam_no_aux              n= 5   0.086   0.089   0.061   0.031   0.027   0.036
+  prevact, bonus 50      noteam_bonus50             n=15   0.073   0.097   0.079   0.056   0.045   0.039
+  prevact, bonus 50      noteam_no_aux_bonus50      n= 5   0.076   0.097   0.056   0.042   0.032   0.038
+
+== training value_loss, runs_12M, mean over seeds, 20-rollout windows ending at 1.5M, 3M, 4.5M, 6M, 9M, 12M
+  no prevact, no bonus   baseline_freeze            n=10   0.025   0.034   0.042   0.034   0.025   0.021
+  no prevact, no bonus   critic                     n=10   0.024   0.034   0.039   0.035   0.027   0.021
+  no prevact, no bonus   noteam_no_prevact          n= 5   0.023   0.030   0.035   0.038   0.023   0.023
+  no prevact, bonus 50   baseline_freeze_bonus50    n= 3   0.059   0.071   0.071   0.064   0.058   0.060
+  no prevact, bonus 50   critic_bonus50             n= 5   0.061   0.075   0.080   0.086   0.064   0.058
+  no prevact, bonus 50   noteam_no_prevact_bonus50  n= 5   0.060   0.073   0.070   0.061   0.056   0.060
+  prevact, no bonus      critic_prevact             n= 5   0.032   0.043   0.060   0.045   0.040   0.032
+  prevact, no bonus      nogru_no_teammates         n=15   0.030   0.054   0.047   0.043   0.033   0.028
+  prevact, no bonus      noteam_no_aux              n= 5   0.035   0.057   0.056   0.042   0.029   0.028
+  prevact, bonus 50      noteam_bonus50             n=15   0.065   0.109   0.127   0.109   0.080   0.069
+  prevact, bonus 50      noteam_no_aux_bonus50      n= 5   0.069   0.121   0.146   0.113   0.068   0.062
+
+== training entropy, runs_12M, mean over seeds, 20-rollout windows ending at 1.5M, 3M, 4.5M, 6M, 9M, 12M
+  no prevact, no bonus   baseline_freeze            n=10   1.441   1.143   0.826   0.495  -0.143  -0.761
+  no prevact, no bonus   critic                     n=10   1.428   1.148   0.827   0.509  -0.132  -0.726
+  no prevact, no bonus   noteam_no_prevact          n= 5   1.432   1.114   0.832   0.521  -0.091  -0.653
+  no prevact, bonus 50   baseline_freeze_bonus50    n= 3   1.432   1.158   0.871   0.592  -0.021  -0.605
+  no prevact, bonus 50   critic_bonus50             n= 5   1.431   1.144   0.852   0.578  -0.029  -0.585
+  no prevact, bonus 50   noteam_no_prevact_bonus50  n= 5   1.406   1.128   0.828   0.542  -0.025  -0.573
+  prevact, no bonus      critic_prevact             n= 5   1.420   1.094   0.792   0.485  -0.113  -0.663
+  prevact, no bonus      nogru_no_teammates         n=15   1.445   1.121   0.795   0.490  -0.084  -0.632
+  prevact, no bonus      noteam_no_aux              n= 5   1.428   1.112   0.773   0.464  -0.110  -0.672
+  prevact, bonus 50      noteam_bonus50             n=15   1.450   1.140   0.810   0.506  -0.069  -0.635
+  prevact, bonus 50      noteam_no_aux_bonus50      n= 5   1.460   1.158   0.869   0.556  -0.040  -0.612
+
+== 12M: MAPPO retrained with freezes (10 seeds) vs + bonus 50 (10 seeds)
+  success p>0 : 0.238 (sd 0.053) vs 0.220 (sd 0.088); diff -0.018, permutation p=0.585
+  success p=0 : 0.338 (sd 0.063) vs 0.335 (sd 0.127); diff -0.003, permutation p=0.956
+  falls p>0   : 0.014 (sd 0.006) vs 0.028 (sd 0.020); diff +0.015, permutation p=0.041
+  falls p=0   : 0.004 (sd 0.004) vs 0.013 (sd 0.014); diff +0.009, permutation p=0.047
+  per seed, success p>0 / p=0:
+    plain: s0 0.23/0.28  s1 0.29/0.41  s2 0.17/0.26  s3 0.21/0.32  s4 0.27/0.36  s5 0.19/0.25  s6 0.19/0.33  s7 0.32/0.38  s8 0.30/0.44  s9 0.21/0.35
+    bonus: s0 0.27/0.48  s1 0.08/0.12  s2 0.12/0.20  s3 0.29/0.42  s4 0.26/0.38  s5 0.24/0.36  s6 0.18/0.27  s7 0.23/0.38  s8 0.38/0.51  s9 0.14/0.23
+
+== 24M: MAPPO retrained with freezes (3 seeds) vs + bonus 50 (10 seeds)
+  success p>0 : 0.288 (sd 0.035) vs 0.238 (sd 0.081); diff -0.051, permutation p=0.333
+  success p=0 : 0.385 (sd 0.046) vs 0.371 (sd 0.120); diff -0.014, permutation p=0.890
+  falls p>0   : 0.022 (sd 0.002) vs 0.039 (sd 0.036); diff +0.017, permutation p=0.423
+  falls p=0   : 0.010 (sd 0.009) vs 0.019 (sd 0.026); diff +0.009, permutation p=0.622
+  per seed, success p>0 / p=0:
+    plain: s0 0.26/0.34  s1 0.28/0.40  s2 0.33/0.42
+    bonus: s0 0.22/0.36  s1 0.17/0.27  s2 0.17/0.26  s3 0.36/0.55  s4 0.35/0.43  s5 0.22/0.37  s6 0.23/0.49  s7 0.27/0.36  s8 0.28/0.47  s9 0.10/0.16
+
+reference, Best at 24M (5 seeds): success p>0 0.413, p=0 0.552
+
+== the bonus on each base preset, 12M (success p>0 / p=0, falls p>0)
+  critic               (10) -> critic_bonus50             ( 5): p>0 0.261 -> 0.240 (p=0.592); p=0 0.356 -> 0.384; sd at p=0 0.071 -> 0.152; falls 0.019 -> 0.034
+  noteam_no_prevact    ( 5) -> noteam_no_prevact_bonus50  ( 5): p>0 0.293 -> 0.260 (p=0.549); p=0 0.458 -> 0.420; sd at p=0 0.128 -> 0.100; falls 0.013 -> 0.028
+  nogru_no_teammates   (15) -> noteam_bonus50             (15): p>0 0.366 -> 0.424 (p=0.036); p=0 0.462 -> 0.523; sd at p=0 0.142 -> 0.119; falls 0.026 -> 0.030
+  noteam_no_aux        ( 5) -> noteam_no_aux_bonus50      ( 5): p>0 0.308 -> 0.427 (p=0.016); p=0 0.435 -> 0.694; sd at p=0 0.088 -> 0.047; falls 0.024 -> 0.026
+
+== snapshots, slope at p=0 (columns: millions of frames)
+run                              1.5   3.0   4.5   6.0   7.5   9.0  10.5  12.0  13.5  15.0  16.5  18.0  19.5  21.0  22.5  24.0
+baseline_freeze_s0              0.15  0.24  0.36  0.37  0.64  0.52  0.56  0.52  0.57  0.58  0.51  0.43  0.43  0.58  0.61  0.65
+baseline_freeze_s1              0.31  0.31  0.35  0.53  0.51  0.53  0.68  0.69  0.63  0.69  0.70  0.57  0.70  0.74  0.72  0.70
+baseline_freeze_s2              0.13  0.27  0.35  0.40  0.42  0.54  0.62  0.61  0.67  0.65  0.69  0.61  0.54  0.59  0.64  0.71
+baseline_freeze_bonus50_s0      0.03  0.28  0.24  0.34  0.36  0.44  0.51  0.59  0.72  0.63  0.57  0.57  0.63  0.64  0.58  0.61
+baseline_freeze_bonus50_s1      0.26  0.21  0.37  0.18  0.25  0.32  0.37  0.23  0.56  0.48  0.65  0.41  0.74  0.32  0.51  0.53
+baseline_freeze_bonus50_s2      0.28  0.40  0.64  0.47  0.58  0.57  0.40  0.23  0.38  0.32  0.31  0.29  0.39  0.48  0.53  0.44
+baseline_freeze_bonus50_s3      0.16  0.30  0.35  0.41  0.54  0.70  0.73  0.65  0.74  0.70  0.77  0.75  0.78  0.77  0.77  0.81
+baseline_freeze_bonus50_s4      0.10  0.47  0.22  0.37  0.50  0.50  0.40  0.52  0.57  0.64  0.60  0.68  0.55  0.67  0.74  0.54
+baseline_freeze_bonus50_s5      0.20 -0.06  0.27  0.38  0.45  0.50  0.57  0.68  0.64  0.75  0.78  0.73  0.79  0.77  0.71  0.61
+baseline_freeze_bonus50_s6      0.20  0.56  0.32  0.40  0.40  0.58  0.74  0.73  0.73  0.67  0.71  0.64  0.60  0.72  0.67  0.71
+baseline_freeze_bonus50_s7      0.39 -0.00  0.67  0.57  0.66  0.68  0.80  0.49  0.72  0.78  0.76  0.77  0.64  0.68  0.70  0.66
+baseline_freeze_bonus50_s8      0.35  0.51  0.26  0.49  0.66  0.73  0.69  0.70  0.70  0.75  0.81  0.70  0.69  0.63  0.78  0.76
+baseline_freeze_bonus50_s9      0.22  0.38  0.29  0.24  0.26  0.24  0.33  0.42  0.48  0.43  0.60  0.56  0.49  0.55  0.41  0.49
+nogru_no_teammates_s0           0.16  0.41  0.60  0.62     .     .     .     .     .     .     .     .     .     .     .     .
+noteam_bonus50_s0               0.31  0.52  0.49  0.63     .     .     .     .     .     .     .     .     .     .     .     .
+
+== snapshots, success at p=0 (columns: millions of frames)
+run                              1.5   3.0   4.5   6.0   7.5   9.0  10.5  12.0  13.5  15.0  16.5  18.0  19.5  21.0  22.5  24.0
+baseline_freeze_s0              0.10  0.13  0.20  0.23  0.34  0.32  0.35  0.28  0.28  0.34  0.33  0.26  0.30  0.35  0.39  0.34
+baseline_freeze_s1              0.10  0.15  0.26  0.29  0.31  0.26  0.38  0.41  0.36  0.40  0.41  0.29  0.41  0.44  0.43  0.41
+baseline_freeze_s2              0.10  0.12  0.16  0.35  0.26  0.34  0.30  0.26  0.31  0.35  0.39  0.35  0.32  0.36  0.38  0.43
+baseline_freeze_bonus50_s0      0.12  0.17  0.20  0.26  0.28  0.25  0.39  0.48  0.49  0.48  0.32  0.27  0.38  0.39  0.30  0.35
+baseline_freeze_bonus50_s1      0.12  0.17  0.10  0.12  0.14  0.12  0.12  0.12  0.16  0.18  0.28  0.26  0.25  0.19  0.23  0.27
+baseline_freeze_bonus50_s2      0.12  0.10  0.10  0.14  0.17  0.23  0.23  0.20  0.21  0.23  0.24  0.29  0.20  0.32  0.33  0.26
+baseline_freeze_bonus50_s3      0.10  0.12  0.18  0.24  0.19  0.47  0.41  0.42  0.54  0.43  0.52  0.44  0.47  0.49  0.44  0.56
+baseline_freeze_bonus50_s4      0.10  0.12  0.12  0.21  0.28  0.30  0.28  0.38  0.41  0.41  0.42  0.50  0.45  0.51  0.60  0.43
+baseline_freeze_bonus50_s5      0.13  0.10  0.14  0.14  0.23  0.33  0.27  0.36  0.41  0.60  0.56  0.45  0.57  0.56  0.49  0.37
+baseline_freeze_bonus50_s6      0.09  0.14  0.17  0.20  0.14  0.20  0.34  0.27  0.56  0.44  0.37  0.32  0.39  0.58  0.58  0.49
+baseline_freeze_bonus50_s7      0.10  0.10  0.17  0.32  0.48  0.47  0.53  0.38  0.45  0.68  0.56  0.59  0.45  0.56  0.61  0.38
+baseline_freeze_bonus50_s8      0.09  0.12  0.20  0.35  0.48  0.59  0.47  0.51  0.45  0.57  0.65  0.46  0.46  0.43  0.50  0.40
+baseline_freeze_bonus50_s9      0.12  0.11  0.11  0.15  0.17  0.15  0.17  0.23  0.27  0.23  0.31  0.31  0.26  0.23  0.15  0.17
+nogru_no_teammates_s0           0.11  0.25  0.34  0.33     .     .     .     .     .     .     .     .     .     .     .     .
+noteam_bonus50_s0               0.14  0.20  0.20  0.43     .     .     .     .     .     .     .     .     .     .     .     .
+
+== snapshots, easy at p=0 (columns: millions of frames)
+run                              1.5   3.0   4.5   6.0   7.5   9.0  10.5  12.0  13.5  15.0  16.5  18.0  19.5  21.0  22.5  24.0
+baseline_freeze_s0              0.50  0.40  0.53  0.57  0.75  0.65  0.62  0.62  0.68  0.60  0.28  0.55  0.50  0.50  0.50  0.50
+baseline_freeze_s1              0.53  0.60  0.40  0.57  0.53  0.72  0.68  0.60  0.62  0.70  0.70  0.50  0.78  0.53  0.72  0.68
+baseline_freeze_s2              0.45  0.47  0.47  0.57  0.60  0.65  0.68  0.65  0.68  0.75  0.72  0.62  0.30  0.42  0.45  0.45
+baseline_freeze_bonus50_s0      0.57  0.53  0.55  0.55  0.62  0.62  0.65  0.68  0.65  0.60  0.62  0.57  0.62  0.62  0.30  0.47
+baseline_freeze_bonus50_s1      0.57  0.80  0.42  0.55  0.55  0.47  0.47  0.50  0.55  0.57  0.55  0.50  0.60  0.33  0.47  0.47
+baseline_freeze_bonus50_s2      0.55  0.45  0.45  0.47  0.50  0.60  0.62  0.62  0.47  0.47  0.47  0.55  0.50  0.45  0.47  0.50
+baseline_freeze_bonus50_s3      0.50  0.47  0.50  0.55  0.65  0.78  0.95  0.80  0.70  0.53  0.88  0.95  0.47  0.90  0.90  0.72
+baseline_freeze_bonus50_s4      0.42  0.53  0.45  0.50  0.62  0.55  0.57  0.93  0.93  0.85  0.90  0.80  0.93  0.90  0.78  0.80
+baseline_freeze_bonus50_s5      0.53  0.47  0.47  0.45  0.47  0.53  0.65  0.72  0.80  0.97  0.90  0.50  0.82  0.75  0.88  0.90
+baseline_freeze_bonus50_s6      0.45  0.57  0.53  0.55  0.53  0.57  0.70  0.65  0.93  0.93  0.65  0.45  0.88  0.90  0.85  0.72
+baseline_freeze_bonus50_s7      0.45  0.47  0.53  0.57  0.93  0.65  1.00  0.65  0.38  0.78  0.70  0.97  0.90  0.78  0.70  0.30
+baseline_freeze_bonus50_s8      0.42  0.45  0.45  0.62  0.82  0.80  0.82  0.55  0.72  0.80  0.85  0.68  0.60  0.42  0.35  0.33
+baseline_freeze_bonus50_s9      0.53  0.50  0.53  0.50  0.47  0.40  0.45  0.55  0.40  0.62  0.55  0.53  0.68  0.65  0.60  0.60
+nogru_no_teammates_s0           0.47  0.50  0.50  0.82     .     .     .     .     .     .     .     .     .     .     .     .
+noteam_bonus50_s0               0.65  0.57  0.57  0.88     .     .     .     .     .     .     .     .     .     .     .     .
+
+== snapshots, far at p=0 (columns: millions of frames)
+run                              1.5   3.0   4.5   6.0   7.5   9.0  10.5  12.0  13.5  15.0  16.5  18.0  19.5  21.0  22.5  24.0
+baseline_freeze_s0              0.00  0.03  0.09  0.15  0.23  0.20  0.25  0.18  0.14  0.21  0.31  0.10  0.17  0.24  0.28  0.23
+baseline_freeze_s1              0.00  0.05  0.23  0.21  0.21  0.09  0.29  0.34  0.24  0.26  0.28  0.22  0.26  0.37  0.32  0.29
+baseline_freeze_s2              0.00  0.03  0.05  0.30  0.14  0.25  0.18  0.11  0.19  0.25  0.26  0.22  0.31  0.31  0.32  0.34
+baseline_freeze_bonus50_s0      0.00  0.04  0.09  0.18  0.20  0.14  0.30  0.42  0.46  0.45  0.25  0.16  0.30  0.30  0.32  0.34
+baseline_freeze_bonus50_s1      0.00  0.02  0.01  0.01  0.04  0.05  0.04  0.04  0.06  0.09  0.19  0.18  0.14  0.17  0.15  0.18
+baseline_freeze_bonus50_s2      0.00  0.02  0.00  0.04  0.05  0.11  0.12  0.06  0.11  0.11  0.15  0.19  0.10  0.25  0.25  0.16
+baseline_freeze_bonus50_s3      0.00  0.04  0.09  0.21  0.07  0.33  0.18  0.22  0.39  0.34  0.32  0.18  0.44  0.30  0.24  0.46
+baseline_freeze_bonus50_s4      0.02  0.03  0.03  0.15  0.19  0.21  0.19  0.25  0.24  0.26  0.23  0.38  0.22  0.29  0.48  0.26
+baseline_freeze_bonus50_s5      0.00  0.01  0.05  0.04  0.18  0.28  0.17  0.28  0.32  0.46  0.44  0.39  0.46  0.47  0.36  0.17
+baseline_freeze_bonus50_s6      0.00  0.05  0.11  0.17  0.06  0.12  0.26  0.18  0.40  0.24  0.25  0.28  0.18  0.43  0.46  0.40
+baseline_freeze_bonus50_s7      0.01  0.02  0.10  0.25  0.36  0.36  0.35  0.28  0.45  0.59  0.47  0.41  0.28  0.40  0.49  0.38
+baseline_freeze_bonus50_s8      0.00  0.04  0.13  0.25  0.32  0.52  0.31  0.45  0.31  0.44  0.54  0.32  0.35  0.42  0.60  0.47
+baseline_freeze_bonus50_s9      0.00  0.01  0.00  0.07  0.10  0.05  0.05  0.13  0.25  0.09  0.25  0.24  0.12  0.12  0.05  0.08
+nogru_no_teammates_s0           0.02  0.19  0.30  0.23     .     .     .     .     .     .     .     .     .     .     .     .
+noteam_bonus50_s0               0.00  0.12  0.08  0.30     .     .     .     .     .     .     .     .     .     .     .     .
+
+== snapshots, action std (mean over both action parts)
+run                              1.5   3.0   4.5   6.0   7.5   9.0  10.5  12.0  13.5  15.0  16.5  18.0  19.5  21.0  22.5  24.0
+baseline_freeze_s0             0.499 0.431 0.363 0.312 0.270 0.225 0.189 0.159 0.139 0.120 0.106 0.094 0.083 0.074 0.070 0.066
+baseline_freeze_s1             0.494 0.425 0.365 0.320 0.270 0.233 0.206 0.179 0.154 0.135 0.121 0.105 0.094 0.082 0.074 0.067
+baseline_freeze_s2             0.487 0.426 0.375 0.316 0.266 0.225 0.191 0.164 0.143 0.125 0.111 0.099 0.087 0.078 0.072 0.067
+baseline_freeze_bonus50_s0     0.485 0.435 0.374 0.325 0.282 0.239 0.210 0.182 0.158 0.135 0.120 0.104 0.094 0.083 0.074 0.066
+baseline_freeze_bonus50_s1     0.499 0.424 0.363 0.312 0.269 0.234 0.199 0.170 0.149 0.131 0.114 0.099 0.086 0.078 0.068 0.062
+baseline_freeze_bonus50_s2     0.489 0.428 0.377 0.331 0.279 0.239 0.209 0.181 0.159 0.139 0.122 0.108 0.096 0.087 0.078 0.071
+baseline_freeze_bonus50_s3     0.489 0.422 0.362 0.312 0.269 0.228 0.200 0.175 0.155 0.135 0.119 0.107 0.094 0.084 0.076 0.069
+baseline_freeze_bonus50_s4     0.499 0.431 0.382 0.326 0.279 0.237 0.211 0.181 0.160 0.138 0.119 0.104 0.091 0.080 0.073 0.067
+baseline_freeze_bonus50_s5     0.486 0.416 0.356 0.314 0.273 0.234 0.203 0.174 0.152 0.135 0.117 0.104 0.093 0.083 0.075 0.067
+baseline_freeze_bonus50_s6     0.496 0.424 0.358 0.307 0.264 0.225 0.197 0.171 0.148 0.129 0.114 0.101 0.089 0.078 0.070 0.062
+baseline_freeze_bonus50_s7     0.491 0.430 0.373 0.312 0.270 0.228 0.199 0.172 0.148 0.129 0.113 0.099 0.090 0.078 0.070 0.063
+baseline_freeze_bonus50_s8     0.505 0.433 0.371 0.312 0.265 0.226 0.191 0.165 0.142 0.123 0.110 0.098 0.088 0.080 0.073 0.066
+baseline_freeze_bonus50_s9     0.486 0.419 0.356 0.305 0.267 0.225 0.196 0.170 0.151 0.134 0.117 0.103 0.092 0.080 0.071 0.065
+nogru_no_teammates_s0          0.481 0.407 0.354 0.298     .     .     .     .     .     .     .     .     .     .     .     .
+noteam_bonus50_s0              0.497 0.423 0.364 0.317     .     .     .     .     .     .     .     .     .     .     .     .
+
+== how much steering swings between consecutive 1.5M snapshots (to 24M)
+  baseline_freeze            ( 3 seeds): mean |change| 0.065 (per seed 0.07 0.06 0.06); drops of more than 0.15: 0.0 per run
+  baseline_freeze_bonus50    (10 seeds): mean |change| 0.105 (per seed 0.07 0.17 0.10 0.06 0.13 0.10 0.10 0.15 0.09 0.08); drops of more than 0.15: 1.3 per run
+
+## perseed.py (12M models, p=0)
+run                               succ  fell slope tilt50 tilt90    up lined@.12 easy(<0.2) far(>0.4)
+baseline_freeze_s0                0.28 0.005  0.52    8.2   26.1  0.99      0.24       0.62      0.18
+baseline_freeze_s1                0.41 0.005  0.69   10.4   31.4  0.99      0.34       0.60      0.34
+baseline_freeze_s2                0.26 0.005  0.61    8.3   25.5  0.99      0.21       0.65      0.11
+baseline_freeze_s3                0.32 0.010  0.65    9.2   26.5  0.99      0.27       0.72      0.14
+baseline_freeze_s4                0.36 0.010  0.63   10.0   26.6  0.99      0.28       0.65      0.25
+baseline_freeze_s5                0.25 0.000  0.51    7.9   25.8  0.98      0.22       0.55      0.11
+baseline_freeze_s6                0.33 0.005  0.68   10.5   26.7  0.99      0.32       0.68      0.20
+baseline_freeze_s7                0.38 0.000  0.65   11.7   29.7  0.99      0.33       0.50      0.30
+baseline_freeze_s8                0.44 0.000  0.70   11.0   29.2  0.99      0.36       0.82      0.26
+baseline_freeze_s9                0.35 0.000  0.63    9.9   26.6  1.00      0.29       0.70      0.22
+
+baseline_freeze_bonus50_s0        0.48 0.015  0.59    5.9   34.5  0.97      0.35       0.68      0.42
+baseline_freeze_bonus50_s1        0.12 0.040  0.23    5.0   24.3  0.96      0.12       0.50      0.04
+baseline_freeze_bonus50_s2        0.20 0.015  0.23    4.7   35.8  0.95      0.14       0.62      0.06
+baseline_freeze_bonus50_s3        0.42 0.005  0.65   11.3   27.6  0.99      0.35       0.80      0.22
+baseline_freeze_bonus50_s4        0.38 0.005  0.52   10.0   33.3  0.99      0.28       0.93      0.25
+baseline_freeze_bonus50_s5        0.36 0.010  0.68    8.4   31.6  0.98      0.32       0.72      0.28
+baseline_freeze_bonus50_s6        0.27 0.035  0.73    8.5   28.9  0.98      0.26       0.65      0.18
+baseline_freeze_bonus50_s7        0.38 0.000  0.49   11.2   28.1  1.00      0.33       0.65      0.28
+baseline_freeze_bonus50_s8        0.51 0.005  0.70   13.5   31.3  0.99      0.40       0.55      0.45
+baseline_freeze_bonus50_s9        0.23 0.005  0.42    5.3   27.8  0.98      0.18       0.55      0.13
+
+critic_s0                         0.29 0.000  0.65   12.0   27.3  0.93      0.23       0.42      0.17
+critic_s1                         0.40 0.010  0.68   10.8   27.3  0.99      0.37       0.72      0.25
+critic_s2                         0.40 0.005  0.73   10.1   30.2  0.99      0.38       0.55      0.35
+critic_s3                         0.38 0.005  0.65    9.8   29.0  0.99      0.28       0.68      0.24
+critic_s4                         0.45 0.000  0.74   14.1   32.4  0.99      0.41       0.42      0.39
+critic_s5                         0.36 0.010  0.60   12.9   29.1  0.99      0.30       0.42      0.29
+critic_s6                         0.43 0.010  0.67   12.3   31.8  0.99      0.39       0.65      0.31
+critic_s7                         0.35 0.010  0.58   11.0   29.0  0.99      0.28       0.60      0.23
+critic_s8                         0.30 0.000  0.63    9.5   27.0  0.99      0.23       0.50      0.21
+critic_s9                         0.21 0.005  0.58    7.2   27.2  0.98      0.21       0.47      0.14
+
+critic_bonus50_s0                 0.26 0.040  0.54    4.1   25.9  0.98      0.20       0.57      0.20
+critic_bonus50_s1                 0.61 0.030  0.76   13.6   36.2  0.97      0.53       0.75      0.54
+critic_bonus50_s2                 0.27 0.005  0.56    5.9   29.3  0.99      0.24       0.57      0.18
+critic_bonus50_s3                 0.47 0.000  0.69   10.4   27.9  0.99      0.35       0.80      0.34
+critic_bonus50_s4                 0.31 0.015  0.58    6.6   31.9  0.97      0.24       0.68      0.21
+
+noteam_no_prevact_s0              0.50 0.005  0.74   14.0   34.8  0.99      0.42       0.70      0.42
+noteam_no_prevact_s1              0.29 0.005  0.57   12.2   34.2  0.98      0.27       0.25      0.31
+noteam_no_prevact_s2              0.41 0.005  0.77   10.3   29.4  0.99      0.41       0.60      0.35
+noteam_no_prevact_s3              0.45 0.005  0.70   11.9   35.6  0.98      0.38       0.68      0.31
+noteam_no_prevact_s4              0.64 0.010  0.89   11.6   31.9  0.99      0.53       0.78      0.56
+
+noteam_no_prevact_bonus50_s0      0.35 0.005  0.51    6.2   31.7  0.99      0.28       0.60      0.27
+noteam_no_prevact_bonus50_s1      0.34 0.040  0.67    8.5   31.9  0.97      0.29       0.60      0.28
+noteam_no_prevact_bonus50_s2      0.58 0.005  0.70   13.2   40.8  0.97      0.42       0.82      0.49
+noteam_no_prevact_bonus50_s3      0.37 0.005  0.62    6.2   33.6  0.98      0.30       0.62      0.36
+noteam_no_prevact_bonus50_s4      0.46 0.025  0.67    4.5   33.0  0.97      0.41       0.65      0.42
+
+noteam_bonus50_s0                 0.45 0.035  0.68   10.9   32.7  0.98      0.33       0.93      0.29
+noteam_bonus50_s1                 0.62 0.010  0.83   13.3   31.1  1.00      0.53       1.00      0.45
+noteam_bonus50_s2                 0.56 0.025  0.75   13.7   30.3  0.98      0.48       0.82      0.35
+noteam_bonus50_s3                 0.63 0.025  0.84   12.4   31.5  0.99      0.47       0.95      0.46
+noteam_bonus50_s4                 0.58 0.050  0.90   10.8   31.8  0.98      0.48       0.82      0.46
+noteam_bonus50_s5                 0.33 0.050  0.55    8.5   32.1  0.98      0.27       0.72      0.24
+noteam_bonus50_s6                 0.45 0.010  0.80   11.5   32.2  0.98      0.36       0.85      0.33
+noteam_bonus50_s7                 0.71 0.010  0.78   11.5   33.0  1.00      0.49       1.00      0.56
+noteam_bonus50_s8                 0.41 0.010  0.66   13.1   29.3  0.97      0.40       0.57      0.25
+noteam_bonus50_s9                 0.60 0.010  0.89   12.4   31.7  0.99      0.45       0.78      0.61
+noteam_bonus50_s10                0.45 0.010  0.75   11.2   29.3  1.00      0.33       0.95      0.28
+noteam_bonus50_s11                0.67 0.020  0.82   12.3   33.2  0.99      0.58       0.97      0.47
+noteam_bonus50_s12                0.44 0.040  0.70   10.0   31.7  0.98      0.37       0.70      0.39
+noteam_bonus50_s13                0.60 0.050  0.72   15.3   34.6  0.99      0.46       0.97      0.44
+noteam_bonus50_s14                0.35 0.035  0.60   10.9   28.3  0.99      0.30       0.93      0.15
+
+
+## funnel2.py (12M models, p=0)
+12M models, p=0. Share lined up within 0.1 sideways at h below the goal; success on easy (<0.2) and far (>0.4) layouts
+preset                     seeds h=0.6   h=0.4   h=0.25  h=0.12   gain 0.4->0.12 | success  falls  easy   far
+baseline_freeze               10   0.179   0.211   0.245   0.286          +0.075 |   0.338  0.004  0.65  0.21
+baseline_freeze_bonus50       10   0.158   0.191   0.231   0.273          +0.083 |   0.335  0.013  0.67  0.23
+critic                        10   0.193   0.240   0.261   0.307          +0.067 |   0.356  0.005  0.55  0.26
+critic_bonus50                 5   0.158   0.200   0.249   0.311          +0.111 |   0.384  0.018  0.68  0.29
+noteam_no_prevact              5   0.198   0.267   0.339   0.400          +0.133 |   0.458  0.006  0.60  0.39
+noteam_no_prevact_bonus50      5   0.129   0.166   0.248   0.342          +0.176 |   0.420  0.016  0.66  0.36
+nogru_no_teammates            15   0.160   0.220   0.296   0.369          +0.149 |   0.462  0.027  0.76  0.33
+noteam_bonus50                15   0.157   0.215   0.311   0.421          +0.205 |   0.523  0.026  0.86  0.38
+
+## scripts/bonus_signal.py (same episodes scored with and without the bonus)
+runs_24M\baseline_freeze_s0\snapshots\model_1497600.pt: 1024 episodes, success 0.058
+  task reward  : return-to-go not explained by the fitted value: var 0.1169; GAE advantage std 0.1762
+  task + bonus : return-to-go not explained by the fitted value: var 0.1674; GAE advantage std 0.1993
+  advantage std ratio (bonus / task only) 1.13; correlation of the two advantages 0.86
+  -> after normalising, the task-reward part of the bonus run's advantage has weight about 0.86 (74% of its variance); the rest comes from the bonus
+  per episode, layouts grouped by sideways distance to the goal at the start:
+    |dx0|        episodes  success  corr(mean tilt, bonus part of normalised advantage)  mean tilt (deg): successes / failures
+    0.0-0.2           189    0.312                                                 +0.15     4.8 /   4.6
+    0.2-0.5           284    0.000                                                 -0.05     nan /   4.6
+    0.5-2.5           551    0.000                                                 +0.03     nan /   7.3
+
+runs_24M\baseline_freeze_s0\snapshots\model_2995200.pt: 1024 episodes, success 0.077
+  task reward  : return-to-go not explained by the fitted value: var 0.1564; GAE advantage std 0.1992
+  task + bonus : return-to-go not explained by the fitted value: var 0.2454; GAE advantage std 0.2313
+  advantage std ratio (bonus / task only) 1.16; correlation of the two advantages 0.81
+  -> after normalising, the task-reward part of the bonus run's advantage has weight about 0.81 (65% of its variance); the rest comes from the bonus
+  per episode, layouts grouped by sideways distance to the goal at the start:
+    |dx0|        episodes  success  corr(mean tilt, bonus part of normalised advantage)  mean tilt (deg): successes / failures
+    0.0-0.2           189    0.312                                                 +0.01     4.0 /   3.9
+    0.2-0.5           284    0.032                                                 +0.17     6.3 /   4.2
+    0.5-2.5           551    0.020                                                 -0.11    14.9 /  13.5
+
+runs_24M\baseline_freeze_bonus50_s0\snapshots\model_1497600.pt: 1024 episodes, success 0.066
+  task reward  : return-to-go not explained by the fitted value: var 0.1315; GAE advantage std 0.1909
+  task + bonus : return-to-go not explained by the fitted value: var 0.2020; GAE advantage std 0.2159
+  advantage std ratio (bonus / task only) 1.13; correlation of the two advantages 0.86
+  -> after normalising, the task-reward part of the bonus run's advantage has weight about 0.86 (74% of its variance); the rest comes from the bonus
+  per episode, layouts grouped by sideways distance to the goal at the start:
+    |dx0|        episodes  success  corr(mean tilt, bonus part of normalised advantage)  mean tilt (deg): successes / failures
+    0.0-0.2           189    0.344                                                 +0.09     5.1 /   4.8
+    0.2-0.5           284    0.007                                                 -0.01     6.7 /   5.1
+    0.5-2.5           551    0.002                                                 -0.00    16.1 /   7.2
+
+runs_24M\baseline_freeze_bonus50_s0\snapshots\model_2995200.pt: 1024 episodes, success 0.078
+  task reward  : return-to-go not explained by the fitted value: var 0.1414; GAE advantage std 0.1933
+  task + bonus : return-to-go not explained by the fitted value: var 0.2403; GAE advantage std 0.2391
+  advantage std ratio (bonus / task only) 1.24; correlation of the two advantages 0.80
+  -> after normalising, the task-reward part of the bonus run's advantage has weight about 0.80 (64% of its variance); the rest comes from the bonus
+  per episode, layouts grouped by sideways distance to the goal at the start:
+    |dx0|        episodes  success  corr(mean tilt, bonus part of normalised advantage)  mean tilt (deg): successes / failures
+    0.0-0.2           189    0.323                                                 +0.01     4.1 /   4.3
+    0.2-0.5           284    0.032                                                 +0.12     8.9 /   5.0
+    0.5-2.5           551    0.018                                                 -0.09    19.8 /  13.6
+
+runs_24M\baseline_freeze_bonus50_s1\snapshots\model_1497600.pt: 1024 episodes, success 0.064
+  task reward  : return-to-go not explained by the fitted value: var 0.1154; GAE advantage std 0.1791
+  task + bonus : return-to-go not explained by the fitted value: var 0.1695; GAE advantage std 0.2038
+  advantage std ratio (bonus / task only) 1.14; correlation of the two advantages 0.85
+  -> after normalising, the task-reward part of the bonus run's advantage has weight about 0.85 (73% of its variance); the rest comes from the bonus
+  per episode, layouts grouped by sideways distance to the goal at the start:
+    |dx0|        episodes  success  corr(mean tilt, bonus part of normalised advantage)  mean tilt (deg): successes / failures
+    0.0-0.2           189    0.333                                                 +0.15     4.5 /   4.1
+    0.2-0.5           284    0.007                                                 -0.09     5.5 /   4.3
+    0.5-2.5           551    0.002                                                 -0.16    22.4 /   9.6
+
+runs_24M\baseline_freeze_bonus50_s1\snapshots\model_2995200.pt: 1024 episodes, success 0.076
+  task reward  : return-to-go not explained by the fitted value: var 0.1226; GAE advantage std 0.1852
+  task + bonus : return-to-go not explained by the fitted value: var 0.1864; GAE advantage std 0.2136
+  advantage std ratio (bonus / task only) 1.15; correlation of the two advantages 0.83
+  -> after normalising, the task-reward part of the bonus run's advantage has weight about 0.83 (69% of its variance); the rest comes from the bonus
+  per episode, layouts grouped by sideways distance to the goal at the start:
+    |dx0|        episodes  success  corr(mean tilt, bonus part of normalised advantage)  mean tilt (deg): successes / failures
+    0.0-0.2           189    0.386                                                 +0.22     3.8 /   3.7
+    0.2-0.5           284    0.000                                                 -0.22     nan /   3.9
+    0.5-2.5           551    0.009                                                 -0.03    27.0 /   9.1
+

@@ -76,6 +76,8 @@ class Config:
     # logging
     log_every: int = 1  # rollouts
     save_every: int = 50  # rollouts
+    # also save a snapshot every this many frames (0 = off)
+    snapshot_frames: int = 0
 
     def to_json(self) -> str:
         return json.dumps(dataclasses.asdict(self), indent=2)
@@ -185,7 +187,7 @@ PRESETS: dict[str, dict] = {
     "noteam_bonus35": {**_NOTEAM, "success_bonus": 35.0},
     "noteam_bonus70": {**_NOTEAM, "success_bonus": 70.0},
     "baseline_freeze_bonus50": dict(**_FREEZE_TRAINING, success_bonus=50.0),
-    # bonus hurts plain mappo but helps the best preset, which part does it need?
+    # bonus doesn't help plain mappo but helps the best preset, which part does it need?
     "critic_bonus50": {**_CRITIC, "success_bonus": 50.0},
     "noteam_no_aux_bonus50": {**_NOTEAM, "aux_freeze_head": False, "success_bonus": 50.0},
     "noteam_no_prevact_bonus50": {**_NOTEAM, "prev_action_obs": False, "success_bonus": 50.0},

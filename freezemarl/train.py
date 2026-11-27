@@ -243,6 +243,10 @@ def train(cfg: Config) -> Path:
                 )
             if (rollout + 1) % cfg.save_every == 0:
                 save_checkpoint(run_dir / "model.pt", cfg, env, actor, critic, (rollout + 1) * frames_per_rollout)
+            done_frames = (rollout + 1) * frames_per_rollout
+            if cfg.snapshot_frames and (done_frames + frames_per_rollout) // cfg.snapshot_frames > done_frames // cfg.snapshot_frames:
+                (run_dir / "snapshots").mkdir(exist_ok=True)
+                save_checkpoint(run_dir / "snapshots" / f"model_{done_frames}.pt", cfg, env, actor, critic, done_frames)
     finally:
         log_file.close()
     save_checkpoint(run_dir / "model.pt", cfg, env, actor, critic, n_rollouts * frames_per_rollout)
