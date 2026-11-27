@@ -188,7 +188,7 @@ def plot_metric(rows, methods, metric, x_key, xlabel, out_path: Path, title: str
     fig, axes = plt.subplots(1, len(ks), figsize=(5 * len(ks), 4.6), sharey=True, squeeze=False)
     order = [m for m in (methods or LABELS) if m in data] + [m for m in data if m not in (methods or LABELS)]
     # other methods get the leftover colours
-    free = iter(["tab:brown", "tab:pink", "tab:olive", "tab:cyan", "goldenrod", "navy", "lime", "teal", "magenta"])
+    free = iter(["tab:brown", "tab:pink", "tab:olive", "tab:cyan", "navy", "goldenrod", "magenta", "teal", "lime"])
     used = set(FIXED_COLORS.values())
     color_of = {}
     for m in order:
