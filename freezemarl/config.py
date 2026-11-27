@@ -35,6 +35,8 @@ class Config:
     teammate_flag: bool = False  # backup 1
     prev_action_obs: bool = False  # own previous action
     teammate_accel: bool = False  # teammate accel in the list
+    own_accel: bool = False  # own accel as input
+    prev_obs: bool = False  # prev obs as input
     pred_flag: bool = False  # predict the teammate flag instead of using the true one
 
     # model
@@ -160,6 +162,12 @@ PRESETS: dict[str, dict] = {
     "noteam_aux025": {**_NOTEAM, "aux_coef": 0.25},
     "noteam_aux1": {**_NOTEAM, "aux_coef": 1.0},
     "noteam_aux2": {**_NOTEAM, "aux_coef": 2.0},
+    # lr anneal hurt, try bigger lr. lambda 0.98. own accel / prev obs as inputs
+    "noteam_lr6e4": {**_NOTEAM, "lr": 6e-4},
+    "noteam_lr1e3": {**_NOTEAM, "lr": 1e-3},
+    "noteam_lambda098": {**_NOTEAM, "gae_lambda": 0.98},
+    "noteam_ownaccel": {**_NOTEAM, "own_accel": True},
+    "noteam_prevobs": {**_NOTEAM, "prev_obs": True},
 }
 
 

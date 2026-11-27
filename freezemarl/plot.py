@@ -59,6 +59,11 @@ LABELS = {
     "noteam_aux025": "Best, detection loss weight 0.25",
     "noteam_aux1": "Best, detection loss weight 1",
     "noteam_aux2": "Best, detection loss weight 2",
+    "noteam_lr6e4": "Best, learning rate 6e-4",
+    "noteam_lr1e3": "Best, learning rate 1e-3",
+    "noteam_lambda098": "Best + GAE lambda 0.98",
+    "noteam_ownaccel": "Best + own acceleration",
+    "noteam_prevobs": "Best + previous observation",
 }
 
 
@@ -94,6 +99,9 @@ GROUPS = {
     "13_best_aux_weight": ("Best preset with other detection-loss weights (default 0.5)",
                            ["baseline_freeze", "critic", "nogru_no_teammates", "noteam_aux025", "noteam_aux1",
                             "noteam_aux2"]),
+    "14_best_lr_inputs": ("Best preset with a larger learning rate, lambda 0.98, or more own inputs",
+                          ["baseline_freeze", "critic", "nogru_no_teammates", "noteam_lr6e4", "noteam_lr1e3",
+                           "noteam_lambda098", "noteam_ownaccel", "noteam_prevobs"]),
     "7_critic_training": ("critic with other training settings",
                           ["baseline_freeze", "critic", "critic_epochs10", "critic_vnorm", "critic_sepclip",
                            "critic_gamma995"]),

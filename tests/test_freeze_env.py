@@ -129,3 +129,19 @@ def test_teammate_accel_shows_a_frozen_robot_only_falling():
     gravity = torch.tensor([0.0, -0.05])
     # frozen robot's accel should be close to just gravity
     assert (accel_of_0 - gravity).norm(dim=-1).max() < (accel_of_2 - gravity).norm(dim=-1).min()
+
+
+def test_own_accel_and_previous_observation_inputs():
+    env = make_env(num_envs=2, n_agents=3, prev_action_obs=True, own_accel=True, prev_obs=True)
+    B = env.base_obs_dim
+    assert env.obs_dim == B + 2 + 2 + B
+    ob = env.reset()
+    assert ob.obs.shape == (2, 3, env.obs_dim)
+    assert torch.all(ob.obs[..., B + 2:B + 4] == 0)  # no acceleration on the first step
+    assert torch.equal(ob.obs[..., B + 4:], ob.obs[..., :B])  # previous observation = current one at the start
+    base_before = ob.obs[..., :B].clone()
+    vel_before = torch.stack([a.state.vel for a in env.agents], dim=1).clone()
+    ob, _, _, _ = env.step(torch.ones(2, 3, 2))
+    vel_now = torch.stack([a.state.vel for a in env.agents], dim=1)
+    assert torch.allclose(ob.obs[..., B + 2:B + 4], (vel_now - vel_before) / env.dt)
+    assert torch.equal(ob.obs[..., B + 4:], base_before)
