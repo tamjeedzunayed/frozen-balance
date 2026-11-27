@@ -1,0 +1,20 @@
+nogru_no_teammates_s0 p=0.0 k=5: success 0.19 (median step 279, 0.02 by step 200), fell 0.02, timed out 0.79
+   success by start-distance quartile (1.26/1.55/1.78): 0.16 0.18 0.17 0.25; speed toward goal 0.040; saturated action parts 0.66
+   timed out, goal - package at the end: |dx| 0.30, dy -0.03, distance 0.30 (overlap needs < 0.10)
+   of those, ended > 0.1 above the goal 0.11, passed its height at some point 0.80; package height at the end, median 0.49
+nogru_no_teammates_s1 p=0.0 k=5: success 0.74 (median step 293, 0.05 by step 200), fell 0.01, timed out 0.25
+   success by start-distance quartile (1.26/1.55/1.78): 0.78 0.72 0.80 0.64; speed toward goal 0.048; saturated action parts 0.68
+   timed out, goal - package at the end: |dx| 0.11, dy -0.35, distance 0.40 (overlap needs < 0.10)
+   of those, ended > 0.1 above the goal 0.66, passed its height at some point 0.74; package height at the end, median 0.87
+nogru_no_teammates_s2 p=0.0 k=5: success 0.47 (median step 304, 0.02 by step 200), fell 0.04, timed out 0.49
+   success by start-distance quartile (1.26/1.55/1.78): 0.44 0.45 0.57 0.43; speed toward goal 0.048; saturated action parts 0.85
+   timed out, goal - package at the end: |dx| 0.11, dy -0.46, distance 0.49 (overlap needs < 0.10)
+   of those, ended > 0.1 above the goal 0.78, passed its height at some point 0.87; package height at the end, median 0.88
+nogru_no_teammates_s3 p=0.0 k=5: success 0.63 (median step 302, 0.03 by step 200), fell 0.05, timed out 0.32
+   success by start-distance quartile (1.26/1.55/1.78): 0.66 0.65 0.79 0.42; speed toward goal 0.047; saturated action parts 0.82
+   timed out, goal - package at the end: |dx| 0.13, dy -0.37, distance 0.46 (overlap needs < 0.10)
+   of those, ended > 0.1 above the goal 0.67, passed its height at some point 0.77; package height at the end, median 0.86
+nogru_no_teammates_s4 p=0.0 k=5: success 0.71 (median step 286, 0.04 by step 200), fell 0.03, timed out 0.25
+   success by start-distance quartile (1.26/1.55/1.78): 0.79 0.80 0.77 0.50; speed toward goal 0.046; saturated action parts 0.81
+   timed out, goal - package at the end: |dx| 0.13, dy -0.16, distance 0.33 (overlap needs < 0.10)
+   of those, ended > 0.1 above the goal 0.52, passed its height at some point 0.58; package height at the end, median 0.84
