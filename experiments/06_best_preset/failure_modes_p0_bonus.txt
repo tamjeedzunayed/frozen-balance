@@ -1,0 +1,36 @@
+noteam_bonus20_s0 p=0.0 k=5: success 0.62 (median step 306, 0.03 by step 200), fell 0.02, timed out 0.36
+   success by start-distance quartile (1.26/1.55/1.78): 0.58 0.62 0.69 0.58; speed toward goal 0.048; saturated action parts 0.84
+   timed out, goal - package at the end: |dx| 0.11, dy -0.54, distance 0.62 (overlap needs < 0.10)
+   of those, ended > 0.1 above the goal 0.77, passed its height at some point 0.83; package height at the end, median 0.88
+noteam_bonus20_s1 p=0.0 k=5: success 0.42 (median step 285, 0.04 by step 200), fell 0.08, timed out 0.50
+   success by start-distance quartile (1.26/1.55/1.78): 0.55 0.38 0.50 0.25; speed toward goal 0.046; saturated action parts 0.92
+   timed out, goal - package at the end: |dx| 0.10, dy -0.35, distance 0.45 (overlap needs < 0.10)
+   of those, ended > 0.1 above the goal 0.70, passed its height at some point 0.81; package height at the end, median 0.88
+noteam_bonus20_s2 p=0.0 k=5: success 0.43 (median step 285, 0.04 by step 200), fell 0.02, timed out 0.55
+   success by start-distance quartile (1.26/1.55/1.78): 0.50 0.42 0.40 0.39; speed toward goal 0.049; saturated action parts 0.82
+   timed out, goal - package at the end: |dx| 0.25, dy -0.35, distance 0.48 (overlap needs < 0.10)
+   of those, ended > 0.1 above the goal 0.77, passed its height at some point 0.85; package height at the end, median 0.88
+noteam_bonus50_s0 p=0.0 k=5: success 0.39 (median step 305, 0.02 by step 200), fell 0.05, timed out 0.56
+   success by start-distance quartile (1.26/1.55/1.78): 0.39 0.36 0.43 0.38; speed toward goal 0.047; saturated action parts 0.88
+   timed out, goal - package at the end: |dx| 0.13, dy -0.44, distance 0.53 (overlap needs < 0.10)
+   of those, ended > 0.1 above the goal 0.77, passed its height at some point 0.83; package height at the end, median 0.88
+noteam_bonus50_s1 p=0.0 k=5: success 0.60 (median step 283, 0.04 by step 200), fell 0.01, timed out 0.39
+   success by start-distance quartile (1.26/1.55/1.78): 0.72 0.68 0.59 0.42; speed toward goal 0.049; saturated action parts 0.83
+   timed out, goal - package at the end: |dx| 0.17, dy -0.34, distance 0.38 (overlap needs < 0.10)
+   of those, ended > 0.1 above the goal 0.69, passed its height at some point 0.80; package height at the end, median 0.89
+noteam_bonus50_s2 p=0.0 k=5: success 0.61 (median step 298, 0.03 by step 200), fell 0.02, timed out 0.37
+   success by start-distance quartile (1.26/1.55/1.78): 0.69 0.56 0.70 0.49; speed toward goal 0.047; saturated action parts 0.91
+   timed out, goal - package at the end: |dx| 0.11, dy -0.50, distance 0.55 (overlap needs < 0.10)
+   of those, ended > 0.1 above the goal 0.72, passed its height at some point 0.80; package height at the end, median 0.89
+noteam_bonus100_s0 p=0.0 k=5: success 0.35 (median step 313, 0.01 by step 200), fell 0.02, timed out 0.63
+   success by start-distance quartile (1.26/1.55/1.78): 0.32 0.37 0.33 0.38; speed toward goal 0.047; saturated action parts 0.87
+   timed out, goal - package at the end: |dx| 0.09, dy -0.46, distance 0.52 (overlap needs < 0.10)
+   of those, ended > 0.1 above the goal 0.79, passed its height at some point 0.87; package height at the end, median 0.88
+noteam_bonus100_s1 p=0.0 k=5: success 0.54 (median step 280, 0.01 by step 200), fell 0.01, timed out 0.44
+   success by start-distance quartile (1.26/1.55/1.78): 0.58 0.70 0.60 0.29; speed toward goal 0.049; saturated action parts 0.84
+   timed out, goal - package at the end: |dx| 0.22, dy -0.28, distance 0.41 (overlap needs < 0.10)
+   of those, ended > 0.1 above the goal 0.68, passed its height at some point 0.79; package height at the end, median 0.88
+noteam_bonus100_s2 p=0.0 k=5: success 0.44 (median step 311, 0.01 by step 200), fell 0.01, timed out 0.55
+   success by start-distance quartile (1.26/1.55/1.78): 0.42 0.39 0.54 0.41; speed toward goal 0.047; saturated action parts 0.87
+   timed out, goal - package at the end: |dx| 0.08, dy -0.46, distance 0.49 (overlap needs < 0.10)
+   of those, ended > 0.1 above the goal 0.79, passed its height at some point 0.86; package height at the end, median 0.88

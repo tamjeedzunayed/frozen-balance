@@ -1,0 +1,8 @@
+noteam_bonus50_s3 p=0.0 k=5: success 0.60 (median step 310, 0.01 by step 200), fell 0.04, timed out 0.36
+   success by start-distance quartile (1.26/1.55/1.78): 0.60 0.52 0.71 0.58; speed toward goal 0.047; saturated action parts 0.88
+   timed out, goal - package at the end: |dx| 0.09, dy -0.53, distance 0.56 (overlap needs < 0.10)
+   of those, ended > 0.1 above the goal 0.80, passed its height at some point 0.84; package height at the end, median 0.87
+noteam_bonus50_s4 p=0.0 k=5: success 0.53 (median step 287, 0.03 by step 200), fell 0.05, timed out 0.43
+   success by start-distance quartile (1.26/1.55/1.78): 0.59 0.60 0.55 0.38; speed toward goal 0.048; saturated action parts 0.86
+   timed out, goal - package at the end: |dx| 0.12, dy -0.39, distance 0.41 (overlap needs < 0.10)
+   of those, ended > 0.1 above the goal 0.72, passed its height at some point 0.83; package height at the end, median 0.88
