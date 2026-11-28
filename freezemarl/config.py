@@ -191,6 +191,9 @@ PRESETS: dict[str, dict] = {
     "critic_bonus50": {**_CRITIC, "success_bonus": 50.0},
     "noteam_no_aux_bonus50": {**_NOTEAM, "aux_freeze_head": False, "success_bonus": 50.0},
     "noteam_no_prevact_bonus50": {**_NOTEAM, "prev_action_obs": False, "success_bonus": 50.0},
+    # bonus only works with prev action, does prev action do the same for plain mappo?
+    "baseline_freeze_prevact": dict(**_FREEZE_TRAINING, prev_action_obs=True),
+    "baseline_freeze_prevact_bonus50": dict(**_FREEZE_TRAINING, prev_action_obs=True, success_bonus=50.0),
 }
 
 

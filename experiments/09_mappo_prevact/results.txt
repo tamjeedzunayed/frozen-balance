@@ -1,0 +1,197 @@
+##### compare.py
+== 12M, mean (sd over seeds)
+variant                  seeds              p>0              p=0        falls p>0        falls p=0
+MAPPO                       10    0.238 (0.053)    0.338 (0.063)    0.014 (0.006)    0.004 (0.004)
++ bonus                     10    0.220 (0.088)    0.335 (0.127)    0.028 (0.020)    0.013 (0.014)
++ prev action               10    0.246 (0.059)    0.358 (0.102)    0.019 (0.007)    0.011 (0.007)
++ prev action + bonus       10    0.409 (0.048)    0.595 (0.068)    0.035 (0.018)    0.025 (0.018)
+Best                        15    0.366 (0.071)    0.462 (0.142)    0.026 (0.011)    0.027 (0.015)
+Best + bonus                15    0.424 (0.074)    0.523 (0.119)    0.030 (0.020)    0.026 (0.016)
+
+== differences (permutation p, unpaired)
+  p>0        MAPPO                  -> + prev action         : +0.008 (p=0.758)
+  p>0        MAPPO                  -> + bonus               : -0.018 (p=0.584)
+  p>0        + prev action          -> + prev action + bonus : +0.163 (p=0.000)
+  p>0        MAPPO                  -> + prev action + bonus : +0.171 (p=0.000)
+  p>0        + prev action          -> Best                  : +0.120 (p=0.000)
+  p>0        + prev action + bonus  -> Best + bonus          : +0.016 (p=0.559)
+  p>0        bonus effect with prev action minus without: +0.182 (95% bootstrap +0.107 to +0.258)
+
+  p=0        MAPPO                  -> + prev action         : +0.021 (p=0.611)
+  p=0        MAPPO                  -> + bonus               : -0.003 (p=0.956)
+  p=0        + prev action          -> + prev action + bonus : +0.236 (p=0.000)
+  p=0        MAPPO                  -> + prev action + bonus : +0.257 (p=0.000)
+  p=0        + prev action          -> Best                  : +0.103 (p=0.062)
+  p=0        + prev action + bonus  -> Best + bonus          : -0.072 (p=0.101)
+  p=0        bonus effect with prev action minus without: +0.239 (95% bootstrap +0.132 to +0.353)
+
+  falls p>0  MAPPO                  -> + prev action         : +0.006 (p=0.095)
+  falls p>0  MAPPO                  -> + bonus               : +0.015 (p=0.041)
+  falls p>0  + prev action          -> + prev action + bonus : +0.015 (p=0.019)
+  falls p>0  MAPPO                  -> + prev action + bonus : +0.021 (p=0.001)
+  falls p>0  + prev action          -> Best                  : +0.007 (p=0.095)
+  falls p>0  + prev action + bonus  -> Best + bonus          : -0.004 (p=0.578)
+  falls p>0  bonus effect with prev action minus without: +0.001 (95% bootstrap -0.016 to +0.018)
+
+== success by p (mean over k and seeds); last columns: p=0.2 as a share of p=0, and k=20 at p=0.2
+variant                       0   0.01   0.02   0.05    0.1    0.2  0.2/0  p.2k20
+MAPPO                     0.338  0.299  0.277  0.239  0.206  0.168   0.50   0.121
++ bonus                   0.335  0.285  0.263  0.217  0.182  0.150   0.45   0.106
++ prev action             0.358  0.312  0.287  0.251  0.207  0.169   0.47   0.134
++ prev action + bonus     0.595  0.532  0.491  0.406  0.342  0.273   0.46   0.200
+Best                      0.462  0.452  0.430  0.374  0.316  0.255   0.55   0.190
+Best + bonus              0.523  0.526  0.511  0.440  0.364  0.281   0.54   0.194
+Best no aux + bonus       0.694  0.559  0.498  0.422  0.366  0.290   0.42   0.217
+critic + prev action      0.413  0.367  0.340  0.282  0.215  0.163   0.39   0.119
+  p=0.1: + prev action + bonus -> Best + bonus: +0.022 (p=0.408)
+  p=0.2: + prev action + bonus -> Best + bonus: +0.008 (p=0.760)
+  p=k20: + prev action + bonus -> Best + bonus: -0.006 (p=0.772)
+  p=0.2 as share of p=0, per seed: 0.46 vs 0.55 (p=0.051)
+
+== per seed, success p>0 / p=0
+  MAPPO                    0.23/0.28  0.29/0.41  0.17/0.26  0.21/0.32  0.27/0.36  0.19/0.25  0.19/0.33  0.32/0.38  0.30/0.44  0.21/0.35
+  + bonus                  0.27/0.48  0.08/0.12  0.12/0.20  0.29/0.42  0.26/0.38  0.24/0.36  0.18/0.27  0.23/0.38  0.38/0.51  0.14/0.23
+  + prev action            0.16/0.28  0.14/0.14  0.25/0.28  0.24/0.45  0.24/0.42  0.25/0.40  0.31/0.40  0.34/0.50  0.26/0.36  0.25/0.36
+  + prev action + bonus    0.40/0.60  0.44/0.61  0.41/0.53  0.34/0.49  0.37/0.59  0.39/0.69  0.37/0.57  0.45/0.57  0.51/0.72  0.42/0.56
+  Best                     0.28/0.39  0.45/0.77  0.43/0.52  0.38/0.58  0.47/0.72  0.45/0.47  0.28/0.34  0.39/0.53  0.36/0.41  0.29/0.33  0.39/0.36  0.33/0.47  0.24/0.33  0.38/0.42  0.35/0.30
+  Best + bonus             0.47/0.45  0.49/0.62  0.46/0.56  0.49/0.63  0.46/0.58  0.32/0.33  0.36/0.45  0.49/0.71  0.38/0.41  0.52/0.60  0.37/0.45  0.45/0.67  0.27/0.44  0.46/0.60  0.38/0.35
+
+== training success, mean over seeds, 20-rollout windows ending at 1.5M, 3M, 4.5M, 6M, 7.5M, 9M, 10.5M, 12M
+  MAPPO                     0.071  0.092  0.135  0.184  0.213  0.228  0.234  0.243
+  + bonus                   0.070  0.079  0.100  0.125  0.151  0.172  0.189  0.219
+  + prev action             0.067  0.106  0.175  0.190  0.208  0.231  0.235  0.228
+  + prev action + bonus     0.072  0.094  0.169  0.244  0.283  0.317  0.358  0.393
+  Best                      0.069  0.120  0.202  0.267  0.287  0.290  0.332  0.357
+  Best + bonus              0.067  0.092  0.159  0.258  0.312  0.364  0.388  0.396
+
+== training fell, mean over seeds, 20-rollout windows ending at 1.5M, 3M, 4.5M, 6M, 7.5M, 9M, 10.5M, 12M
+  MAPPO                     0.079  0.122  0.079  0.035  0.033  0.030  0.033  0.029
+  + bonus                   0.082  0.109  0.104  0.089  0.061  0.040  0.048  0.042
+  + prev action             0.080  0.096  0.049  0.035  0.034  0.030  0.030  0.033
+  + prev action + bonus     0.082  0.125  0.066  0.052  0.052  0.043  0.051  0.046
+  Best                      0.082  0.085  0.043  0.042  0.035  0.037  0.036  0.033
+  Best + bonus              0.073  0.097  0.079  0.056  0.051  0.045  0.045  0.039
+
+== training value_loss, mean over seeds, 20-rollout windows ending at 1.5M, 3M, 4.5M, 6M, 7.5M, 9M, 10.5M, 12M
+  MAPPO                     0.025  0.034  0.042  0.034  0.029  0.025  0.024  0.021
+  + bonus                   0.061  0.078  0.080  0.079  0.068  0.061  0.061  0.055
+  + prev action             0.031  0.048  0.045  0.034  0.031  0.026  0.025  0.024
+  + prev action + bonus     0.071  0.114  0.135  0.111  0.089  0.080  0.079  0.075
+  Best                      0.030  0.054  0.047  0.043  0.037  0.033  0.030  0.028
+  Best + bonus              0.065  0.109  0.127  0.109  0.089  0.080  0.073  0.069
+
+== snapshots: steering slope at p=0, mean over seeds (and how many seeds are below 0.35), by frames
+  MAPPO                    (3 seeds) 1.5M 0.20[3] 3.0M 0.27[3] 4.5M 0.35[0] 6.0M 0.43[0] 7.5M 0.52[0] 9.0M 0.53[0] 10.5M 0.62[0] 12.0M 0.61[0]
+                           mean |change| between snapshots (to 12M) 0.077; drops > 0.15 per run 0.0
+  + bonus                  (10 seeds) 1.5M 0.22[8] 3.0M 0.31[5] 4.5M 0.36[7] 6.0M 0.39[3] 7.5M 0.46[2] 9.0M 0.53[2] 10.5M 0.55[1] 12.0M 0.52[2]
+                           mean |change| between snapshots (to 12M) 0.133; drops > 0.15 per run 1.0
+  + prev action            (10 seeds) 1.5M 0.22[8] 3.0M 0.36[5] 4.5M 0.56[1] 6.0M 0.61[1] 7.5M 0.63[0] 9.0M 0.63[0] 10.5M 0.69[0] 12.0M 0.64[0]
+                           mean |change| between snapshots (to 12M) 0.111; drops > 0.15 per run 0.3
+  + prev action + bonus    (10 seeds) 1.5M 0.23[10] 3.0M 0.37[4] 4.5M 0.58[1] 6.0M 0.64[1] 7.5M 0.73[0] 9.0M 0.75[0] 10.5M 0.78[0] 12.0M 0.78[0]
+                           mean |change| between snapshots (to 12M) 0.123; drops > 0.15 per run 0.2
+
+##### funnel.py <traj>
+12M models, p=0. Share lined up within 0.1 sideways at h below the goal; success on easy (<0.2) and far (>0.4) layouts
+preset                     seeds h=0.6   h=0.4   h=0.25  h=0.12   gain 0.4->0.12 | success  falls  easy   far
+baseline_freeze               10   0.179   0.211   0.245   0.286          +0.075 |   0.338  0.004  0.65  0.21
+baseline_freeze_bonus50       10   0.158   0.191   0.231   0.273          +0.083 |   0.335  0.013  0.67  0.23
+baseline_freeze_prevact       10   0.178   0.210   0.262   0.292          +0.082 |   0.358  0.011  0.55  0.25
+baseline_freeze_prevact_bonus50    10   0.201   0.279   0.398   0.489          +0.210 |   0.595  0.025  0.85  0.45
+nogru_no_teammates            15   0.160   0.220   0.296   0.369          +0.149 |   0.462  0.027  0.76  0.33
+noteam_bonus50                15   0.157   0.215   0.311   0.421          +0.205 |   0.523  0.026  0.86  0.38
+noteam_no_aux_bonus50          5   0.167   0.245   0.385   0.555          +0.310 |   0.694  0.016  0.94  0.55
+
+##### perseed.py <traj> baseline_freeze,baseline_freeze_bonus50,baseline_freeze_prevact,baseline_freeze_prevact_bonus50
+run                               succ  fell slope tilt50 tilt90    up lined@.12 easy(<0.2) far(>0.4)
+baseline_freeze_s0                0.28 0.005  0.52    8.2   26.1  0.99      0.24       0.62      0.18
+baseline_freeze_s1                0.41 0.005  0.69   10.4   31.4  0.99      0.34       0.60      0.34
+baseline_freeze_s2                0.26 0.005  0.61    8.3   25.5  0.99      0.21       0.65      0.11
+baseline_freeze_s3                0.32 0.010  0.65    9.2   26.5  0.99      0.27       0.72      0.14
+baseline_freeze_s4                0.36 0.010  0.63   10.0   26.6  0.99      0.28       0.65      0.25
+baseline_freeze_s5                0.25 0.000  0.51    7.9   25.8  0.98      0.22       0.55      0.11
+baseline_freeze_s6                0.33 0.005  0.68   10.5   26.7  0.99      0.32       0.68      0.20
+baseline_freeze_s7                0.38 0.000  0.65   11.7   29.7  0.99      0.33       0.50      0.30
+baseline_freeze_s8                0.44 0.000  0.70   11.0   29.2  0.99      0.36       0.82      0.26
+baseline_freeze_s9                0.35 0.000  0.63    9.9   26.6  1.00      0.29       0.70      0.22
+
+baseline_freeze_bonus50_s0        0.48 0.015  0.59    5.9   34.5  0.97      0.35       0.68      0.42
+baseline_freeze_bonus50_s1        0.12 0.040  0.23    5.0   24.3  0.96      0.12       0.50      0.04
+baseline_freeze_bonus50_s2        0.20 0.015  0.23    4.7   35.8  0.95      0.14       0.62      0.06
+baseline_freeze_bonus50_s3        0.42 0.005  0.65   11.3   27.6  0.99      0.35       0.80      0.22
+baseline_freeze_bonus50_s4        0.38 0.005  0.52   10.0   33.3  0.99      0.28       0.93      0.25
+baseline_freeze_bonus50_s5        0.36 0.010  0.68    8.4   31.6  0.98      0.32       0.72      0.28
+baseline_freeze_bonus50_s6        0.27 0.035  0.73    8.5   28.9  0.98      0.26       0.65      0.18
+baseline_freeze_bonus50_s7        0.38 0.000  0.49   11.2   28.1  1.00      0.33       0.65      0.28
+baseline_freeze_bonus50_s8        0.51 0.005  0.70   13.5   31.3  0.99      0.40       0.55      0.45
+baseline_freeze_bonus50_s9        0.23 0.005  0.42    5.3   27.8  0.98      0.18       0.55      0.13
+
+baseline_freeze_prevact_s0        0.28 0.015  0.65   11.4   26.9  0.87      0.20       0.40      0.22
+baseline_freeze_prevact_s1        0.14 0.020  0.39   11.0   32.0  0.88      0.15       0.28      0.11
+baseline_freeze_prevact_s2        0.28 0.005  0.60   11.8   27.6  0.88      0.25       0.35      0.21
+baseline_freeze_prevact_s3        0.45 0.015  0.69   14.0   28.9  0.99      0.38       0.70      0.30
+baseline_freeze_prevact_s4        0.42 0.005  0.76    9.8   29.4  0.99      0.35       0.75      0.32
+baseline_freeze_prevact_s5        0.40 0.000  0.60   10.3   27.8  0.91      0.26       0.57      0.25
+baseline_freeze_prevact_s6        0.40 0.005  0.68   13.1   27.6  0.90      0.31       0.38      0.32
+baseline_freeze_prevact_s7        0.50 0.015  0.79   10.6   29.3  0.99      0.47       0.80      0.37
+baseline_freeze_prevact_s8        0.36 0.020  0.69   10.9   27.0  0.89      0.29       0.57      0.23
+baseline_freeze_prevact_s9        0.36 0.010  0.59   11.1   27.3  0.89      0.25       0.65      0.20
+
+baseline_freeze_prevact_bonus50_s0  0.60 0.020  0.82   12.2   30.6  0.99      0.43       0.97      0.47
+baseline_freeze_prevact_bonus50_s1  0.61 0.010  0.85   13.6   32.6  0.96      0.56       0.60      0.55
+baseline_freeze_prevact_bonus50_s2  0.53 0.015  0.79   13.7   31.6  0.99      0.49       0.80      0.41
+baseline_freeze_prevact_bonus50_s3  0.49 0.055  0.61   12.4   34.6  0.97      0.37       0.78      0.31
+baseline_freeze_prevact_bonus50_s4  0.59 0.005  0.83   12.1   30.6  0.99      0.51       0.95      0.43
+baseline_freeze_prevact_bonus50_s5  0.69 0.045  0.89   12.7   31.1  0.99      0.55       0.95      0.55
+baseline_freeze_prevact_bonus50_s6  0.57 0.005  0.75   13.5   27.3  1.00      0.47       0.93      0.33
+baseline_freeze_prevact_bonus50_s7  0.57 0.035  0.81   12.5   27.6  0.97      0.51       0.95      0.35
+baseline_freeze_prevact_bonus50_s8  0.72 0.015  0.89   14.2   34.7  0.98      0.65       0.85      0.65
+baseline_freeze_prevact_bonus50_s9  0.56 0.040  0.59   12.6   35.8  0.98      0.35       0.75      0.41
+
+##### noise_summary.py prevact_explore_raw.txt
+p = 0, 200 eval layouts x 6 noisy repeats (sampled actions). carry = share of last step's noise repeated in this
+step's mean action; spread = std over repeats of the package's sideways position after climbing 0.3 / 0.6.
+preset                               frames  n  std   carry_x  carry_y  spread@0.3 spread@0.6  sampled_succ
+baseline_freeze                        1.5M  3 0.493      nan      nan     0.0071     0.0159      0.105
+baseline_freeze                        3.0M  3 0.427      nan      nan     0.0049     0.0130      0.121
+baseline_freeze                        4.5M  3 0.368      nan      nan     0.0034     0.0102      0.186
+baseline_freeze                       12.0M  3 0.167      nan      nan     0.0024     0.0055      0.330
+baseline_freeze_bonus50                1.5M 10 0.492      nan      nan     0.0067     0.0167      0.099
+baseline_freeze_bonus50                3.0M 10 0.426      nan      nan     0.0049     0.0129      0.125
+baseline_freeze_bonus50                4.5M 10 0.367      nan      nan     0.0037     0.0103      0.149
+baseline_freeze_bonus50               12.0M 10 0.174      nan      nan     0.0027     0.0064      0.341
+baseline_freeze_prevact                1.5M 10 0.487    0.307    0.959     0.0089     0.0204      0.116
+baseline_freeze_prevact                3.0M 10 0.416    0.626    1.204     0.0079     0.0231      0.186
+baseline_freeze_prevact                4.5M 10 0.354    0.795    1.358     0.0078     0.0275      0.300
+baseline_freeze_prevact               12.0M 10 0.166    0.933    1.431     0.0046     0.0177      0.352
+baseline_freeze_prevact_bonus50        1.5M 10 0.489    0.308    0.935     0.0082     0.0200      0.105
+baseline_freeze_prevact_bonus50        3.0M 10 0.419    0.662    1.152     0.0084     0.0268      0.157
+baseline_freeze_prevact_bonus50        4.5M 10 0.357    0.868    1.351     0.0100     0.0331      0.306
+baseline_freeze_prevact_bonus50       12.0M 10 0.171    0.907    1.414     0.0050     0.0186      0.635
+
+spread@0.6, with vs without the previous action (bonus and no bonus pooled), unpaired permutation p:
+  1.5M: without 0.0165 (n=13)  with 0.0202 (n=20)  ratio 1.22  p=0.002
+  3.0M: without 0.0129 (n=13)  with 0.0249 (n=20)  ratio 1.93  p=0.000
+  4.5M: without 0.0103 (n=13)  with 0.0303 (n=20)  ratio 2.94  p=0.000
+  12.0M: without 0.0062 (n=13)  with 0.0181 (n=20)  ratio 2.94  p=0.000
+
+per seed carry_x at 1.4976M / 2.9952M / 4.4928M / 11.9936M:
+  baseline_freeze_prevact            s0  0.30   0.56   0.65   0.76
+  baseline_freeze_prevact            s1  0.44   0.83   0.92   0.81
+  baseline_freeze_prevact            s2  0.38   0.60   0.87   1.06
+  baseline_freeze_prevact            s3  0.48   0.74   0.71   0.82
+  baseline_freeze_prevact            s4 -0.21  -0.30   0.14   0.82
+  baseline_freeze_prevact            s5  0.33   0.79   0.85   0.97
+  baseline_freeze_prevact            s6  0.54   0.91   1.23   1.04
+  baseline_freeze_prevact            s7  0.20   0.64   0.76   0.93
+  baseline_freeze_prevact            s8  0.29   0.71   0.88   1.04
+  baseline_freeze_prevact            s9  0.33   0.77   0.93   1.08
+  baseline_freeze_prevact_bonus50    s0  0.13   0.69   0.98   0.92
+  baseline_freeze_prevact_bonus50    s1  0.44   0.73   0.94   0.91
+  baseline_freeze_prevact_bonus50    s2  0.11   0.61   0.69   0.91
+  baseline_freeze_prevact_bonus50    s3  0.44   0.88   1.00   0.81
+  baseline_freeze_prevact_bonus50    s4  0.08  -0.10   0.16   0.93
+  baseline_freeze_prevact_bonus50    s5  0.32   0.69   1.02   0.73
+  baseline_freeze_prevact_bonus50    s6  0.44   0.84   0.98   1.03
+  baseline_freeze_prevact_bonus50    s7  0.13   0.38   0.80   1.02
+  baseline_freeze_prevact_bonus50    s8  0.43   0.87   1.10   0.86
+  baseline_freeze_prevact_bonus50    s9  0.56   1.03   0.99   0.97

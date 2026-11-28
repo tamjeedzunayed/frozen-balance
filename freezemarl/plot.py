@@ -78,6 +78,8 @@ LABELS = {
     "critic_bonus50": "Freeze-aware critic + success bonus 50",
     "noteam_no_aux_bonus50": "Best without detection head + success bonus 50",
     "noteam_no_prevact_bonus50": "Best without previous action + success bonus 50",
+    "baseline_freeze_prevact": "MAPPO, retrained with freezes + previous action",
+    "baseline_freeze_prevact_bonus50": "MAPPO, retrained with freezes + previous action + bonus 50",
 }
 
 
@@ -122,6 +124,9 @@ GROUPS = {
     "18_bonus_parts": ("Success bonus 50 on the best preset, on parts of it, and on plain MAPPO",
                        ["baseline_freeze", "baseline_freeze_bonus50", "critic", "critic_bonus50",
                         "noteam_no_aux_bonus50", "noteam_no_prevact_bonus50", "noteam_bonus50"]),
+    "19_mappo_prevact_bonus": ("Plain MAPPO with the previous action and the success bonus",
+                               ["baseline_freeze", "baseline_freeze_bonus50", "baseline_freeze_prevact",
+                                "baseline_freeze_prevact_bonus50"]),
     "16_best_entropy": ("Best preset with an entropy bonus (default 0)",
                         ["baseline_freeze", "critic", "nogru_no_teammates", "noteam_ent001", "noteam_ent01"]),
     "17_best_latest": ("Best preset: success bonus, detection weight 0.25, both, time input",
