@@ -47,3 +47,48 @@ from the command line, e.g. `--package-mass 10`.
 
 Each run is saved in `runs/<preset>_s<seed>/` (config.json, train_log.csv,
 model.pt, eval.csv).
+
+## Final runs
+
+The default is 6M frames, but everything was still improving there, so the
+final results use 12M:
+
+    F="--total-frames 12000000 --out-dir runs_12M --results-dir results_12M --threads 1"
+    python scripts/run_experiments.py --phase 1 2 --presets baseline baseline_freeze critic --seeds 0 1 2 3 4 5 6 7 8 9 --jobs 10 $F
+    python scripts/run_experiments.py --phase 3 --seeds 0 1 2 3 4 --jobs 10 $F
+    python scripts/run_experiments.py --phase 8 --presets nogru_no_teammates --seeds 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 --jobs 15 $F
+    python scripts/run_experiments.py --phase 13 --presets noteam_bonus50 --seeds 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 --jobs 15 $F
+    python scripts/run_experiments.py --phase 19 --seeds 0 1 2 3 4 5 6 7 8 9 --jobs 20 $F
+
+    python scripts/summarize.py runs_12M
+    python scripts/compare_seeds.py runs_12M baseline_freeze noteam_bonus50
+
+Keep `--threads 1`, the same seed gives a different run with a different number
+of threads. `experiments/` has the summary tables and plots for each batch I
+kept. Models aren't in git.
+
+Mean success at 12M, 200 episodes per (p, k) cell. p > 0 is the mean over all
+the cells with freezes.
+
+| preset | | seeds | p = 0 | p > 0 |
+|---|---|---|---|---|
+| baseline | MAPPO, no freezes in training | 10 | 0.451 | 0.276 |
+| baseline_freeze | MAPPO trained with freezes | 10 | 0.338 | 0.238 |
+| critic | + freeze-aware critic | 10 | 0.356 | 0.261 |
+| full | all 3 changes | 5 | 0.336 | 0.245 |
+| full_flag | full + true teammate flag | 5 | 0.378 | 0.294 |
+| nogru_no_teammates | full without gru and teammate list ("best") | 15 | 0.462 | 0.366 |
+| noteam_bonus50 | best + 50 for reaching the goal | 15 | 0.523 | 0.424 |
+| baseline_freeze_prevact_bonus50 | baseline_freeze + prev action + bonus | 10 | 0.595 | 0.409 |
+
+## Where things are
+
+- freezes, observations, reward: `freezemarl/freeze_env.py`
+- actor (deepsets, gru, freeze head) and critic: `freezemarl/networks.py`
+- gae and the masked ppo loss: `freezemarl/ppo.py`
+- training loop: `freezemarl/train.py`
+- evaluation over p and k: `freezemarl/evaluate.py`
+- settings and presets: `freezemarl/config.py` (change 1 is `critic_freeze_info`,
+  change 2 `mask_frozen_loss`, change 3 `teammate_obs`, `prev_action_obs`,
+  `recurrent`, `aux_freeze_head`)
+- significance tests: `scripts/compare_seeds.py`
