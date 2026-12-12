@@ -1,4 +1,5 @@
 # VMAS balance + random robot freezes
+# a frozen robot still sees everything and picks actions, its force just gets zeroed for k steps
 
 from __future__ import annotations
 
@@ -12,20 +13,25 @@ ACT_DIM = 2
 
 def expected_frozen_fraction(p: float, k: int) -> float:
     # long-run frozen fraction when max_frozen = 1
+    # free stretch lasts 1/p steps on average, then k frozen, so k / (1/p + k) = kp / (1 + kp)
     return k * p / (1.0 + k * p)
 
 
 @dataclass
 class Observation:
+    # what the env returns each step, actor / critic / losses each grab what they need
+    # frozen and teammate_frozen are just labels for the mask and aux head, the policy doesn't see them
     obs: torch.Tensor  # [N, A, obs_dim]
     team: torch.Tensor | None  # [N, A, A-1, team_dim] or None
-    critic: torch.Tensor  # [N, critic_dim]
+    critic: torch.Tensor  # [N, critic_dim] every robot's obs for the central critic
     starts: torch.Tensor  # [N] 1 on first step
     frozen: torch.Tensor  # [N, A] frozen next step
     teammate_frozen: torch.Tensor  # [N, A] another robot frozen
 
 
 class FrozenBalance:
+    # wraps vmas balance and adds freezes. has to be a class since it remembers stuff between steps,
+    # like who's frozen and for how long, each env's p and k, last action, episode stats
     def __init__(
         self,
         num_envs: int,
@@ -133,6 +139,7 @@ class FrozenBalance:
         self.k_choices = torch.as_tensor(list(k_choices), dtype=torch.long, device=self.device)
 
     def _sample_episode_freeze(self, env_mask: torch.Tensor) -> None:
+        # new p and k each episode so training covers lots of freeze rates
         n = int(env_mask.sum())
         if n == 0:
             return
@@ -143,6 +150,7 @@ class FrozenBalance:
 
     def _maybe_start_freezes(self, frozen_this_step: torch.Tensor) -> None:
         # start a freeze with prob p where there's room
+        # with max_frozen = 1 that's only after a step where nobody was frozen
         can_start = frozen_this_step.sum(-1) < self.max_frozen
         u = torch.rand(self.num_envs, device=self.device, generator=self.generator)
         start = can_start & (u < self.ep_p)
@@ -159,6 +167,7 @@ class FrozenBalance:
     # observations
     def _teammates(self, frozen: torch.Tensor, accel: torch.Tensor | None = None) -> torch.Tensor:
         # other robots' rel pos / vel (+ flag), [N, A, A-1, team_dim], no ids
+        # relative to the robot itself, so the shared net works the same for every robot
         pos = torch.stack([a.state.pos for a in self.agents], dim=1)  # [N, A, 2]
         vel = torch.stack([a.state.vel for a in self.agents], dim=1)
         feats = [pos.unsqueeze(1) - pos.unsqueeze(2), vel.unsqueeze(1) - vel.unsqueeze(2)]  # [N, i, j, 2]
@@ -171,8 +180,10 @@ class FrozenBalance:
         return full[:, others].view(self.num_envs, self.n_agents, self.n_agents - 1, -1)
 
     def _critic_input(self, base_obs: torch.Tensor, frozen: torch.Tensor) -> torch.Tensor:
+        # critic only runs in training so it's allowed to see everything (ctde)
         parts = [base_obs.reshape(self.num_envs, -1)]
         if self.critic_freeze_info:
+            # change 1 adds who's frozen and how much of the freeze is left
             parts += [frozen.float(), self.remaining.float() / self.freeze_k.float().clamp(min=1)]
         if self.time_obs:
             parts.append(self._time_fraction().unsqueeze(-1))
@@ -248,6 +259,7 @@ class FrozenBalance:
         # envs that finish get reset straight away, info has the finished episode
         action = action.clamp(-self.u_range, self.u_range)
         frozen = self.remaining > 0  # frozen during this step
+        # the actual freeze. policy still picks an action, it just never gets applied
         applied = action.masked_fill(frozen.unsqueeze(-1), 0.0)
         base_obs, rews, dones, _ = self.env.step([applied[:, i] for i in range(self.n_agents)])
 
@@ -258,9 +270,10 @@ class FrozenBalance:
             reward = reward - self.beam_level_coef * self.beam_tilt()
         if self.success_bonus:
             reward = reward + self.success_bonus * success.float()
+        # hitting the time limit isn't a real ending, so gae still bootstraps from the last value
         truncated = dones & ~fell & ~success
 
-        self.prev_action = action  # commanded action, not the applied one
+        self.prev_action = action  # commanded not applied, if you pushed and didn't move you're probably frozen
         self.ep_return += rews[0]
         self.ep_len += 1
         self.ep_frozen_steps += frozen.any(-1).float()
@@ -268,6 +281,7 @@ class FrozenBalance:
         self._maybe_start_freezes(frozen)
 
         self._base_obs = base_obs
+        # need the last obs for the time limit bootstrap before the reset below overwrites it
         terminal_critic = self._critic_input(torch.stack(base_obs, dim=1), self.remaining > 0)
         info = {
             "frozen": frozen,

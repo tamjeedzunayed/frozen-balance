@@ -26,6 +26,8 @@ LOG_FIELDS = [
 
 class ValueNorm:
     # running mean/std of the value targets (mappo paper)
+    # so the critic's targets stay about the same size as returns grow
+    # class since it keeps stats between updates. normalize() the targets, denormalize() the critic's output
     def __init__(self, beta: float = 0.999, eps: float = 1e-5):
         self.beta, self.eps = beta, eps
         self.mean = self.sq = self.weight = 0.0
@@ -56,6 +58,7 @@ def collect_rollout(env: FrozenBalance, actor, critic, cfg: Config, ob, h, vnorm
         v = critic(x)
         return vnorm.denormalize(v) if vnorm is not None else v
 
+    # run the current policy for T steps in every env and keep what ppo needs
     N, A, T = env.num_envs, env.n_agents, cfg.rollout_len
     buf: dict[str, list] = {k: [] for k in (
         "obs", "team", "critic_in", "starts", "frozen", "team_frozen",
@@ -63,7 +66,7 @@ def collect_rollout(env: FrozenBalance, actor, critic, cfg: Config, ob, h, vnorm
     )}
     h0 = h.clone()
     for _ in range(T):
-        flat_obs = ob.obs.reshape(N * A, -1)
+        flat_obs = ob.obs.reshape(N * A, -1)  # each robot is just another row in the batch for the shared actor
         flat_team = ob.team.reshape(N * A, A - 1, -1) if ob.team is not None else None
         starts = ob.starts.repeat_interleave(A)
         with torch.no_grad():
@@ -73,7 +76,7 @@ def collect_rollout(env: FrozenBalance, actor, critic, cfg: Config, ob, h, vnorm
             value = V(ob.critic)
         next_ob, reward, done, info = env.step(act.view(N, A, -1))
         with torch.no_grad():
-            bootstrap = V(info["terminal_critic"]) * info["truncated"].float()
+            bootstrap = V(info["terminal_critic"]) * info["truncated"].float()  # 0 unless time ran out
 
         buf["obs"].append(ob.obs)
         buf["team"].append(ob.team)
@@ -104,7 +107,7 @@ def ppo_update(actor, critic, optimizer, data, cfg: Config, n_agents: int, vnorm
         data["reward"], data["value"], data["done"], data["bootstrap"],
         data["last_value"], cfg.gamma, cfg.gae_lambda,
     )
-    adv = (adv - adv.mean()) / (adv.std() + 1e-8)
+    adv = (adv - adv.mean()) / (adv.std() + 1e-8)  # normalised over the rollout, usual ppo thing
     if vnorm is not None:
         vnorm.update(ret)
         ret = vnorm.normalize(ret)  # the critic learns the scaled targets
@@ -128,22 +131,25 @@ def ppo_update(actor, critic, optimizer, data, cfg: Config, n_agents: int, vnorm
             old_logp = data["logp"][:, e].reshape(T, n * A)
             frozen = data["frozen"][:, e].reshape(T, n * A)
             team_frozen = data["team_frozen"][:, e].reshape(T, n * A)
-            adv_mb = adv[:, e].repeat_interleave(A, dim=1)  # shared reward -> shared advantage
+            # shared reward -> same advantage for every robot, frozen ones too, which is why change 2 masks them
+            adv_mb = adv[:, e].repeat_interleave(A, dim=1)
 
             mean, aux_logits = actor.sequence(obs, team, h0, starts)
             dist = actor.dist(mean)
             new_logp = dist.log_prob(act).sum(-1)
             entropy = dist.entropy().sum(-1)
-            weight = (1.0 - frozen) if cfg.mask_frozen_loss else torch.ones_like(frozen)
+            weight = (1.0 - frozen) if cfg.mask_frozen_loss else torch.ones_like(frozen)  # change 2
 
             policy_weight = weight * (1.0 + cfg.freeze_upweight * team_frozen) if cfg.freeze_upweight else weight
             policy_loss = clipped_policy_loss(new_logp, old_logp, adv_mb, cfg.clip_eps, policy_weight)
             ent = masked_mean(entropy, weight)
             value = critic(data["critic_in"][:, e])
-            value_loss = ((value - ret[:, e]) ** 2).mean()
+            value_loss = ((value - ret[:, e]) ** 2).mean()  # critic fits the gae returns
+            # actor and critic are separate nets but get one loss and one optimizer
             loss = policy_loss + cfg.value_coef * value_loss - cfg.entropy_coef * ent
 
             if aux_logits is not None:
+                # change 3, the labels come from the env so this only works in training
                 labels = torch.stack([frozen, team_frozen], dim=-1)
                 aux_loss = bce(aux_logits, labels)
                 loss = loss + cfg.aux_coef * aux_loss
@@ -168,6 +174,7 @@ def ppo_update(actor, critic, optimizer, data, cfg: Config, n_agents: int, vnorm
             optimizer.step()
 
             with torch.no_grad():
+                # only for logging, how far each update moved the policy
                 log_ratio = new_logp - old_logp
                 stats["approx_kl"].append(((log_ratio.exp() - 1) - log_ratio).mean().item())
                 stats["clip_frac"].append(((log_ratio.exp() - 1).abs() > cfg.clip_eps).float().mean().item())

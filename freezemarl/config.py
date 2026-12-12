@@ -10,6 +10,9 @@ from dataclasses import dataclass, field
 
 @dataclass
 class Config:
+    # all the settings for a run, one Config = one run
+    # gets saved as config.json with the model, presets below just change a few fields
+
     # run
     run_name: str = "debug"
     seed: int = 0
@@ -94,6 +97,7 @@ class Config:
 
 _FREEZE_TRAINING = dict(train_p_min=0.0, train_p_max=0.2)
 _CRITIC = dict(**_FREEZE_TRAINING, critic_freeze_info=True)
+# full method, all 3 changes + training with freezes
 _FULL = dict(
     **_FREEZE_TRAINING,
     critic_freeze_info=True,
@@ -105,7 +109,7 @@ _FULL = dict(
 )
 
 _NOGRU = {**_FULL, "recurrent": False}
-_NOTEAM = {**_NOGRU, "teammate_obs": False}  # = nogru_no_teammates
+_NOTEAM = {**_NOGRU, "teammate_obs": False}  # = nogru_no_teammates, "best" in the report
 
 PRESETS: dict[str, dict] = {
     # baselines

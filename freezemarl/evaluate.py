@@ -22,6 +22,7 @@ CONTACT_GAP = 0.02  # counts as back under the beam
 
 def gap_to_beam(env: FrozenBalance) -> torch.Tensor:
     # robot edge to beam, [N, A]
+    # closest point on the beam, used for how long a robot takes to get back after its freeze
     sc = env.scenario
     centre = sc.line.state.pos  # [N, 2]
     rot = sc.line.state.rot.squeeze(-1)
@@ -38,8 +39,9 @@ def gap_to_beam(env: FrozenBalance) -> torch.Tensor:
 def evaluate_cell(env: FrozenBalance, actor, p: float, k: int, stochastic: bool = False, seed: int = 1000) -> dict:
     N, A = env.num_envs, env.n_agents
     dev = env.device
+    # fixed p and k, one episode per env, only each env's first episode counts
     env.set_freeze_distribution(p, p, (k,))
-    # same start layouts for every (p, k) cell
+    # same start layouts for every (p, k) cell and every model, so it's fair
     env.reseed(seed)
     ob = env.reset()
     h = actor.initial_state(N * A, dev)
@@ -71,7 +73,7 @@ def evaluate_cell(env: FrozenBalance, actor, p: float, k: int, stochastic: bool 
         frozen = ob.frozen
         flat_team = ob.team.reshape(N * A, A - 1, -1) if ob.team is not None else None
         dist, aux, h = actor.step(ob.obs.reshape(N * A, -1), flat_team, h, ob.starts.repeat_interleave(A))
-        action = dist.sample() if stochastic else dist.mean
+        action = dist.sample() if stochastic else dist.mean  # mean by default, noise is for exploring
 
         act_mask = active.unsqueeze(-1)
         new_freeze = frozen & ~was_frozen
